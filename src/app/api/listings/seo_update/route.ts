@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
@@ -15,12 +15,9 @@ export async function POST(req: Request) {
 
     if (reset) {
       // Delete custom SEO record
-      const { error } = await supabase
-        .from('listing_seo')
-        .delete()
-        .eq('listing_id', id);
-
-      if (error) throw error;
+      await prisma.listing_seo.deleteMany({
+        where: { listing_id: id },
+      });
 
       return NextResponse.json({
         success: true,
@@ -30,32 +27,27 @@ export async function POST(req: Request) {
 
     // Upsert SEO record
     const payload = {
-      listing_id: id,
       meta_title: meta_title?.trim() || null,
       meta_desc: meta_desc?.trim() || null,
       keywords: keywords?.trim() || null,
       focus_keyword: focus_keyword?.trim() || null,
       image_alt_text: image_alt_text?.trim() || null,
-      updated_at: new Date().toISOString(),
+      updated_at: new Date(),
     };
 
-    const { data: existing } = await supabase
-      .from('listing_seo')
-      .select('id')
-      .eq('listing_id', id)
-      .maybeSingle();
+    const existing = await prisma.listing_seo.findUnique({
+      where: { listing_id: id },
+    });
 
     if (existing) {
-      const { error } = await supabase
-        .from('listing_seo')
-        .update(payload)
-        .eq('listing_id', id);
-      if (error) throw error;
+      await prisma.listing_seo.update({
+        where: { listing_id: id },
+        data: payload,
+      });
     } else {
-      const { error } = await supabase
-        .from('listing_seo')
-        .insert(payload);
-      if (error) throw error;
+      await prisma.listing_seo.create({
+        data: { listing_id: id, ...payload },
+      });
     }
 
     return NextResponse.json({

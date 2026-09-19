@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
@@ -19,13 +19,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: captchaRes.message }, { status: 400 });
     }
 
-    const { data: user, error } = await supabase
-      .from('users')
-      .select('*')
-      .ilike('email', email.trim())
-      .maybeSingle();
+    const user = await prisma.users.findFirst({
+      where: { email: { equals: email.trim() } },
+    });
 
-    if (error || !user) {
+    if (!user) {
       return NextResponse.json({ success: false, message: 'Invalid credentials' }, { status: 401 });
     }
 
@@ -39,10 +37,10 @@ export async function POST(req: Request) {
     if ('is_verified' in user && !(user as any).is_verified) {
       if (process.env.NODE_ENV !== 'production') {
         // Auto-verify unverified users in development mode
-        await supabase
-          .from('users')
-          .update({ is_verified: true })
-          .eq('id', user.id);
+        await prisma.users.update({
+          where: { id: user.id },
+          data: { is_verified: true },
+        });
       } else {
         return NextResponse.json({
           success: false,

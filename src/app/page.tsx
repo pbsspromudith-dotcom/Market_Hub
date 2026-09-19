@@ -1,5 +1,5 @@
 import Home from '@/old_pages/Home';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 // Make page fully dynamic so it doesn't attempt to connect to the DB during build
 export const dynamic = 'force-dynamic';
@@ -9,28 +9,23 @@ export default async function Page() {
   let initialSeoSettings: Record<string, string> = {};
 
   try {
-    // Fetch Top-Level Categories and SEO/Homepage Settings in parallel to cut TTFB latency
-    const [catResult, seoResult] = await Promise.all([
-      supabase
-        .from('category')
-        .select('*')
-        .eq('IsActive', true)
-        .is('ParentCategoryID', null)
-        .order('SortOrder', { ascending: true }),
-      supabase
-        .from('seo_settings')
-        .select('*')
+    const [categories, seoSettings] = await Promise.all([
+      prisma.category.findMany({
+        where: { IsActive: true, ParentCategoryID: null },
+        orderBy: { SortOrder: 'asc' },
+      }),
+      prisma.seo_settings.findMany(),
     ]);
 
-    if (!catResult.error && catResult.data) {
-      initialCategories = catResult.data.map((cat: any) => ({
+    if (categories) {
+      initialCategories = categories.map((cat: any) => ({
         name: cat.CategoryName,
         icon: cat.Icon || 'category'
       }));
     }
 
-    if (!seoResult.error && seoResult.data) {
-      for (const row of seoResult.data) {
+    if (seoSettings) {
+      for (const row of seoSettings) {
         initialSeoSettings[row.setting_key] = row.setting_value;
       }
     }

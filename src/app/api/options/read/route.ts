@@ -1,23 +1,23 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type');
+    const optionType = searchParams.get('option_type');
 
-    let query = supabase.from('options').select('*').order('id', { ascending: true });
-    if (type) {
-      query = query.eq('option_type', type);
-    }
-    
-    const { data: optionsList, error } = await query;
-    if (error) throw error;
+    const where: any = {};
+    if (optionType) where.option_type = optionType;
 
-    return NextResponse.json({ success: true, data: optionsList || [] });
+    const options = await prisma.options.findMany({
+      where,
+      orderBy: { id: 'asc' },
+    });
+
+    return NextResponse.json({ success: true, data: options });
   } catch (error: any) {
-    console.error('Database error in /api/options/read:', error);
-    return NextResponse.json({ success: false, error: error.message || "Database error" }, { status: 500 });
+    console.error('Read options error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

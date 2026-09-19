@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import crypto from 'crypto';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
 
@@ -12,11 +12,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Email is required' }, { status: 400 });
     }
 
-    const { data: user } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', email.trim())
-      .maybeSingle();
+    const user = await prisma.users.findFirst({
+      where: { email: email.trim() },
+    });
 
     if (!user) {
       // Don't reveal if email exists or not
@@ -30,14 +28,10 @@ export async function POST(req: Request) {
     // Generate new verification token
     const newToken = crypto.randomBytes(32).toString('hex');
 
-    const { error: updateError } = await supabase
-      .from('users')
-      .update({
-        verification_token: newToken,
-      })
-      .eq('id', user.id);
-
-    if (updateError) throw updateError;
+    await prisma.users.update({
+      where: { id: user.id },
+      data: { verification_token: newToken },
+    });
 
     const originUrl = new URL(req.url);
     const forwardedHost = req.headers.get('x-forwarded-host');

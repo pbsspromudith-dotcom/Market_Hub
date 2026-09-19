@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import { getExpandedLocationKeywords } from '@/utils';
 
 export const dynamic = 'force-dynamic';
@@ -291,53 +291,97 @@ What would you like to explore?`,
 
     let matchedListings: any[] = [];
 
-    // Query active listings
-    let query = supabase
-      .from('listings')
-      .select('id, title, price, price_type, location, category, image, is_top_ad, is_highlighted')
-      .or('status.eq.active,status.is.null');
-
+    // Query active listings using Prisma
+    const whereConditions: any = {};
     if (categoryIntent) {
-      query = query.ilike('category', `%${categoryIntent}%`);
+      whereConditions.category = { contains: categoryIntent };
     }
-
     if (searchWords.length > 0) {
-      for (const word of searchWords) {
-        query = query.or(`title.ilike.%${word}%,description.ilike.%${word}%,category.ilike.%${word}%,location.ilike.%${word}%`);
-      }
+      whereConditions.AND = searchWords.map(word => ({
+        OR: [
+          { title: { contains: word } },
+          { description: { contains: word } },
+          { category: { contains: word } },
+          { location: { contains: word } },
+        ]
+      }));
     }
 
-    const { data: results } = await query
-      .order('is_top_ad', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(4);
+    let results = await prisma.listings.findMany({
+      where: whereConditions,
+      orderBy: [
+        { is_top_ad: 'desc' },
+        { id: 'desc' }
+      ],
+      take: 4,
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        price_type: true,
+        location: true,
+        category: true,
+        image: true,
+        is_top_ad: true,
+        is_highlighted: true,
+      }
+    });
 
     if (results && results.length > 0) {
       matchedListings = results;
     } else if (categoryIntent) {
       // Fallback: If no results with strict words, but category was detected, show latest listings in that category
-      const { data: catResults } = await supabase
-        .from('listings')
-        .select('id, title, price, price_type, location, category, image, is_top_ad, is_highlighted')
-        .or('status.eq.active,status.is.null')
-        .ilike('category', `%${categoryIntent}%`)
-        .order('is_top_ad', { ascending: false })
-        .order('id', { ascending: false })
-        .limit(4);
+      const catResults = await prisma.listings.findMany({
+        where: { category: { contains: categoryIntent } },
+        orderBy: [
+          { is_top_ad: 'desc' },
+          { id: 'desc' }
+        ],
+        take: 4,
+        select: {
+          id: true,
+          title: true,
+          price: true,
+          price_type: true,
+          location: true,
+          category: true,
+          image: true,
+          is_top_ad: true,
+          is_highlighted: true,
+        }
+      });
 
       if (catResults && catResults.length > 0) {
         matchedListings = catResults;
       }
     } else if (cleaned.length >= 2) {
       // Fallback: Generic search on all fields
-      const { data: genResults } = await supabase
-        .from('listings')
-        .select('id, title, price, price_type, location, category, image, is_top_ad, is_highlighted')
-        .or('status.eq.active,status.is.null')
-        .or(`title.ilike.%${cleaned}%,description.ilike.%${cleaned}%,category.ilike.%${cleaned}%,location.ilike.%${cleaned}%`)
-        .order('is_top_ad', { ascending: false })
-        .order('id', { ascending: false })
-        .limit(4);
+      const genResults = await prisma.listings.findMany({
+        where: {
+          OR: [
+            { title: { contains: cleaned } },
+            { description: { contains: cleaned } },
+            { category: { contains: cleaned } },
+            { location: { contains: cleaned } },
+          ]
+        },
+        orderBy: [
+          { is_top_ad: 'desc' },
+          { id: 'desc' }
+        ],
+        take: 4,
+        select: {
+          id: true,
+          title: true,
+          price: true,
+          price_type: true,
+          location: true,
+          category: true,
+          image: true,
+          is_top_ad: true,
+          is_highlighted: true,
+        }
+      });
 
       if (genResults && genResults.length > 0) {
         matchedListings = genResults;

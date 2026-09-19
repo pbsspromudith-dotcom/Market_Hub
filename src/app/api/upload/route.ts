@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import fs from 'fs';
+import path from 'path';
 
 export async function POST(req: Request) {
   try {
@@ -11,7 +12,12 @@ export async function POST(req: Request) {
     }
 
     const imageUrls: string[] = [];
-    const BUCKET_NAME = 'uploads';
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+
+    // Ensure upload directory exists
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
 
     for (const file of images) {
       if (file && typeof file === 'object' && 'arrayBuffer' in file && 'name' in file && 'type' in file) {
@@ -21,26 +27,12 @@ export async function POST(req: Request) {
         const ext = file.name.split('.').pop() || 'png';
         const filename = `${Date.now()}-${Math.floor(Math.random() * 100000000)}.${ext}`;
         
-        // Upload to Supabase Storage
-        const { error } = await supabase.storage
-          .from(BUCKET_NAME)
-          .upload(filename, buffer, {
-            contentType: file.type || 'image/png',
-            cacheControl: '31536000', // 1 year cache for CDN and Browser
-            upsert: false
-          });
+        // Write to local filesystem
+        const filepath = path.join(uploadDir, filename);
+        fs.writeFileSync(filepath, buffer);
 
-        if (error) {
-          console.error('Supabase upload error for file:', file.name, error);
-          throw error;
-        }
-
-        // Get public URL
-        const { data: publicUrlData } = supabase.storage
-          .from(BUCKET_NAME)
-          .getPublicUrl(filename);
-          
-        imageUrls.push(publicUrlData.publicUrl);
+        // Return public URL path
+        imageUrls.push(`/uploads/${filename}`);
       }
     }
 

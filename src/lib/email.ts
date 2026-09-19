@@ -1,13 +1,11 @@
 import nodemailer from 'nodemailer';
-import { supabase } from './supabase';
+import { prisma } from './db';
 
 export async function sendEmail(to: string, subject: string, html: string) {
   // Fetch SMTP settings from the database
-  const { data: rows, error } = await supabase
-    .from('email_settings')
-    .select('setting_key, setting_value');
+  const rows = await prisma.email_settings.findMany();
 
-  if (error || !rows) {
+  if (!rows || rows.length === 0) {
     throw new Error('Failed to fetch email settings');
   }
 
@@ -36,8 +34,6 @@ export async function sendEmail(to: string, subject: string, html: string) {
   const fromName = settings.smtp_from_name || 'HitAds.ca';
   const fromEmail = settings.smtp_from_email || settings.smtp_username;
 
-
-
   const mailOptions = {
     from: `"${fromName}" <${fromEmail}>`,
     to,
@@ -59,40 +55,27 @@ export function getThemedEmailHtml(title: string, contentHtml: string) {
         <title>${title}</title>
       </head>
       <body style="margin: 0; padding: 0; background-color: #F7F7F7; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
-        <!-- Brand Red Top Accent bar -->
         <div style="height: 4px; background-color: #FD3D28; line-height: 4px; font-size: 1px;">&nbsp;</div>
-        
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F7F7F7; padding: 40px 10px;">
           <tr>
             <td align="center">
               <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 540px; background-color: #ffffff; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);">
-                
-                <!-- Branded Header -->
                 <tr>
                   <td align="center" style="padding: 25px 40px; border-bottom: 1px solid #F1F5F9; background-color: #ffffff;">
                     <img src="https://hitads.ca/logo.png?v=2" alt="HitAds.ca" style="height: 42px; display: block; outline: none; border: none; text-decoration: none;" />
                   </td>
                 </tr>
-
-                <!-- Content Area -->
                 <tr>
                   <td style="padding: 40px; color: #111111;">
                     ${contentHtml}
                   </td>
                 </tr>
-
-                <!-- Branded Footer -->
                 <tr>
                   <td align="center" style="padding: 0 40px 40px 40px; background-color: #ffffff;">
-                    <p style="margin: 0 0 6px 0; font-size: 11px; line-height: 1.5; color: #5B616A; font-weight: 800; text-transform: uppercase; tracking-wider;">
-                      HitAds.ca
-                    </p>
-                    <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #5B616A;">
-                      © ${new Date().getFullYear()} HitAds.ca. All rights reserved.
-                    </p>
+                    <p style="margin: 0 0 6px 0; font-size: 11px; line-height: 1.5; color: #5B616A; font-weight: 800; text-transform: uppercase;">HitAds.ca</p>
+                    <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #5B616A;">© ${new Date().getFullYear()} HitAds.ca. All rights reserved.</p>
                   </td>
                 </tr>
-
               </table>
             </td>
           </tr>

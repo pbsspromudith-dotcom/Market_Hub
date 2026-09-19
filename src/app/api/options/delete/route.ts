@@ -1,35 +1,20 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function DELETE(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { id } = body;
+    const { id } = await request.json();
 
     if (!id) {
-      return NextResponse.json(
-        { success: false, error: 'Option ID is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, message: 'id is required.' }, { status: 400 });
     }
 
-    const { error } = await supabase
-      .from('options')
-      .delete()
-      .eq('id', parseInt(String(id), 10));
+    await prisma.options.delete({ where: { id: parseInt(id, 10) } });
 
-    if (error) throw error;
-
-    return NextResponse.json({
-      success: true,
-      message: 'Option deleted successfully.'
-    });
+    return NextResponse.json({ success: true, message: 'Option deleted successfully.' });
   } catch (error: any) {
-    console.error('Error deleting option:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Failed to delete option' },
-      { status: 500 }
-    );
+    console.error('Delete option error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

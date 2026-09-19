@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(req: Request) {
   try {
@@ -21,25 +21,21 @@ export async function GET(req: Request) {
       return NextResponse.redirect(`${baseUrl}/login?error=Invalid verification link`);
     }
 
-    const { data: user } = await supabase
-      .from('users')
-      .select('*')
-      .eq('verification_token', token)
-      .maybeSingle();
+    const user = await prisma.users.findFirst({
+      where: { verification_token: token },
+    });
 
     if (!user) {
       return NextResponse.redirect(`${baseUrl}/login?error=Invalid or expired verification link`);
     }
 
-    const { error: updateError } = await supabase
-      .from('users')
-      .update({
+    await prisma.users.update({
+      where: { id: user.id },
+      data: {
         is_verified: true,
-        verification_token: null
-      })
-      .eq('id', user.id);
-
-    if (updateError) throw updateError;
+        verification_token: null,
+      },
+    });
 
     return NextResponse.redirect(`${baseUrl}/login?verified=true`);
   } catch (error) {

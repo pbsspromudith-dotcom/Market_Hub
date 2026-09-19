@@ -1,28 +1,14 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+import { prisma } from '@/lib/db';
 
 export async function GET() {
   try {
-    const { data: rows, error } = await supabase.from('seo_settings').select('*');
-    if (error) throw error;
-    
-    const settings: Record<string, string> = {};
-    for (const row of rows) {
-      settings[row.setting_key] = row.setting_value;
-    }
-
-    return NextResponse.json({
-      success: true,
-      settings
-    });
+    const settings = await prisma.seo_settings.findMany();
+    const map: Record<string, string> = {};
+    for (const s of settings) { map[s.setting_key] = s.setting_value; }
+    return NextResponse.json({ success: true, data: map });
   } catch (error: any) {
-    console.error('Error reading seo settings:', error);
-    return NextResponse.json({
-      success: false,
-      message: error.message
-    }, { status: 500 });
+    console.error('Error reading SEO settings:', error);
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
   }
 }

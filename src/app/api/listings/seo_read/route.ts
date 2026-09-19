@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(req: Request) {
   try {
@@ -14,11 +14,11 @@ export async function GET(req: Request) {
     const offset = (page - 1) * limit;
 
     // 1. Fetch categories using lightweight query
-    const { data: catRows } = await supabase
-      .from('listings')
-      .select('category')
-      .not('category', 'is', null)
-      .limit(500);
+    const catRows = await prisma.listings.findMany({
+      where: { category: { not: '' } },
+      select: { category: true },
+      take: 500,
+    });
 
     const categoriesSet = new Set<string>();
     if (catRows) {
@@ -31,54 +31,57 @@ export async function GET(req: Request) {
     // 2. Handle status filter pre-query if needed
     let customListingIds: number[] = [];
     if (seoStatus === 'custom' || seoStatus === 'none') {
-      const { data: seoRows } = await supabase
-        .from('listing_seo')
-        .select('listing_id');
+      const seoRows = await prisma.listing_seo.findMany({
+        select: { listing_id: true },
+      });
       
       customListingIds = (seoRows || []).map((r: any) => r.listing_id);
     }
 
-    // 3. Build optimized listings query with DB-level pagination (.range)
-    let query = supabase
-      .from('listings')
-      .select('id, title, price, price_type, category, location, status, created_at', { count: 'exact' })
-      .order('id', { ascending: false });
+    // 3. Build where clause
+    const where: any = {};
 
     if (category) {
-      query = query.eq('category', category);
+      where.category = category;
     }
 
     if (search) {
-      query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%,location.ilike.%${search}%`);
+      where.OR = [
+        { title: { contains: search } },
+        { description: { contains: search } },
+        { location: { contains: search } },
+      ];
     }
 
     if (seoStatus === 'custom') {
       if (customListingIds.length > 0) {
-        query = query.in('id', customListingIds);
+        where.id = { in: customListingIds };
       } else {
-        // No custom SEO entries exist
         return NextResponse.json({ success: true, data: [], total: 0, page, limit, categories });
       }
     } else if (seoStatus === 'none' && customListingIds.length > 0) {
-      // Exclude custom SEO IDs
-      query = query.not('id', 'in', `(${customListingIds.join(',')})`);
+      where.id = { notIn: customListingIds };
     }
 
-    // Execute paginated range query on PostgreSQL database
-    const { data: pageListings, count, error } = await query.range(offset, offset + limit - 1);
-    if (error) throw error;
+    // Get total count
+    const total = await prisma.listings.count({ where });
 
-    const listings = pageListings || [];
-    const total = count || 0;
+    // Execute paginated query
+    const listings = await prisma.listings.findMany({
+      where,
+      select: { id: true, title: true, price: true, price_type: true, category: true, location: true, status: true, created_at: true },
+      orderBy: { id: 'desc' },
+      skip: offset,
+      take: limit,
+    });
 
     // 4. Batch-fetch SEO metadata ONLY for the current page IDs (max 50-100 items)
     let pageSeoMap = new Map<number, any>();
     if (listings.length > 0) {
       const pageIds = listings.map((l: any) => l.id);
-      const { data: pageSeoRows } = await supabase
-        .from('listing_seo')
-        .select('*')
-        .in('listing_id', pageIds);
+      const pageSeoRows = await prisma.listing_seo.findMany({
+        where: { listing_id: { in: pageIds } },
+      });
 
       if (pageSeoRows) {
         pageSeoRows.forEach((row: any) => {

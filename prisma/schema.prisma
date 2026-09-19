@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -163,6 +163,7 @@ model options {
   option_type  String
   option_value String
   created_at   DateTime @default(now())
+  parent_id    Int?
 }
 
 model price_options {

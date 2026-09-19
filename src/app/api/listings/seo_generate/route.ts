@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(req: Request) {
   try {
@@ -11,13 +11,11 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, message: 'listing_id required' }, { status: 400 });
     }
 
-    const { data: listing, error } = await supabase
-      .from('listings')
-      .select('*')
-      .eq('id', parseInt(listingId, 10))
-      .maybeSingle();
+    const listing = await prisma.listings.findUnique({
+      where: { id: parseInt(listingId, 10) },
+    });
 
-    if (error || !listing) {
+    if (!listing) {
       return NextResponse.json({ success: false, message: 'Listing not found' }, { status: 404 });
     }
 

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import crypto from 'crypto';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
 import { verifyRecaptcha } from '@/lib/recaptcha';
@@ -18,11 +18,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: captchaRes.message }, { status: 400 });
     }
 
-    const { data: user } = await supabase
-      .from('users')
-      .select('*')
-      .ilike('email', email.trim())
-      .maybeSingle();
+    const user = await prisma.users.findFirst({
+      where: { email: { equals: email.trim() } },
+    });
 
     if (!user) {
       return NextResponse.json({ success: false, message: 'No account found with that email address.' }, { status: 404 });
@@ -34,15 +32,13 @@ export async function POST(req: Request) {
     // Update user with token and expiry (1 hour from now)
     const expiry = new Date(Date.now() + 60 * 60 * 1000);
 
-    const { error: updateError } = await supabase
-      .from('users')
-      .update({
+    await prisma.users.update({
+      where: { id: user.id },
+      data: {
         reset_token: token,
-        reset_token_expiry: expiry.toISOString(),
-      })
-      .eq('id', user.id);
-
-    if (updateError) throw updateError;
+        reset_token_expiry: expiry,
+      },
+    });
 
     const originUrl = new URL(req.url);
     const forwardedHost = req.headers.get('x-forwarded-host');

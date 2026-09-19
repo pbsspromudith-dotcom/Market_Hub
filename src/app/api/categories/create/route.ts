@@ -1,49 +1,33 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const { ParentCategoryID, CategoryName, Icon } = await request.json();
+    const body = await request.json();
+    const { CategoryName, ParentCategoryID, Slug, Icon, Description, SortOrder, IsActive, template_config } = body;
 
-    if (!CategoryName || !CategoryName.trim()) {
-      return NextResponse.json(
-        { success: false, message: 'Category name is required.' },
-        { status: 400 }
-      );
+    if (!CategoryName) {
+      return NextResponse.json({ success: false, message: 'CategoryName is required.' }, { status: 400 });
     }
 
-    const slug = CategoryName.toLowerCase()
-      .trim()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
-    const { data, error } = await supabase
-      .from('category')
-      .insert({
+    const newCategory = await prisma.category.create({
+      data: {
+        CategoryName,
         ParentCategoryID: ParentCategoryID || null,
-        CategoryName: CategoryName.trim(),
-        Slug: slug,
+        Slug: Slug || null,
         Icon: Icon || null,
-        IsActive: true,
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    return NextResponse.json({
-      success: true,
-      message: 'Category created successfully.',
-      data,
+        Description: Description || null,
+        SortOrder: SortOrder || 0,
+        IsActive: IsActive !== undefined ? IsActive : true,
+        template_config: template_config || null,
+      },
     });
+
+    return NextResponse.json({ success: true, message: 'Category created successfully.', data: newCategory });
   } catch (error: any) {
     console.error('Error creating category:', error);
-    return NextResponse.json(
-      { success: false, message: error.message || 'Failed to create category.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: error.message || 'Failed to create category.' }, { status: 500 });
   }
 }

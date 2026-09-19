@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
@@ -20,11 +20,9 @@ export async function POST(req: Request) {
     }
 
     // Check if user already exists
-    const { data: existingUser } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', email)
-      .maybeSingle();
+    const existingUser = await prisma.users.findUnique({
+      where: { email },
+    });
 
     if (existingUser) {
       return NextResponse.json({ success: false, message: 'Email already in use' }, { status: 400 });
@@ -34,22 +32,16 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Create user. In the original PHP, new users have 'user' role.
-    const { data: newUser, error: createError } = await supabase
-      .from('users')
-      .insert({
+    const newUser = await prisma.users.create({
+      data: {
         name,
         email,
         password: hashedPassword,
         role: 'user',
         is_verified: process.env.NODE_ENV !== 'production',
         verification_token: crypto.randomBytes(32).toString('hex'),
-      })
-      .select()
-      .single();
-      
-    if (createError) {
-      throw createError;
-    }
+      },
+    });
 
     // We don't send the password back
     const { password: _, ...userWithoutPassword } = newUser;

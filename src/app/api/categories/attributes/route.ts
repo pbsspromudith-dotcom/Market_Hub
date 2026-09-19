@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,11 +16,10 @@ export async function GET(request: NextRequest) {
         categoryName = parts[parts.length - 1];
       }
 
-      const { data: cat } = await supabase
-        .from('category')
-        .select('CategoryID')
-        .eq('CategoryName', categoryName)
-        .maybeSingle();
+      const cat = await prisma.category.findFirst({
+        where: { CategoryName: categoryName },
+        select: { CategoryID: true },
+      });
         
       categoryId = cat?.CategoryID ?? null;
     }
@@ -37,12 +36,11 @@ export async function GET(request: NextRequest) {
         let currentId: number | null = categoryId;
         const seen = new Set<number>([categoryId]);
         while (currentId) {
-          const res: any = await supabase
-            .from('category')
-            .select('ParentCategoryID')
-            .eq('CategoryID', currentId)
-            .maybeSingle();
-          const parentCatId = res?.data?.ParentCategoryID;
+          const catRecord: { ParentCategoryID: number | null } | null = await prisma.category.findUnique({
+            where: { CategoryID: currentId },
+            select: { ParentCategoryID: true },
+          });
+          const parentCatId: number | null = catRecord?.ParentCategoryID ?? null;
           if (parentCatId && !seen.has(parentCatId)) {
             seen.add(parentCatId);
             categoryIdsToQuery.push(parentCatId);
@@ -57,26 +55,19 @@ export async function GET(request: NextRequest) {
     }
 
     // Query attributes for these category IDs
-    const { data: rawAttributes, error: attrError } = await supabase
-      .from('categoryattribute')
-      .select('*')
-      .in('CategoryID', categoryIdsToQuery)
-      .order('AttributeID', { ascending: true });
-
-    if (attrError) throw attrError;
+    const rawAttributes = await prisma.categoryattribute.findMany({
+      where: { CategoryID: { in: categoryIdsToQuery } },
+      orderBy: { AttributeID: 'asc' },
+    });
 
     // Query all options for these attributes
     const attributeIds = (rawAttributes || []).map((a: any) => a.AttributeID);
     
     let rawOptions: any[] = [];
     if (attributeIds.length > 0) {
-      const { data: opts, error: optsError } = await supabase
-        .from('categoryattributeoption')
-        .select('*')
-        .in('AttributeID', attributeIds);
-        
-      if (optsError) throw optsError;
-      rawOptions = opts || [];
+      rawOptions = await prisma.categoryattributeoption.findMany({
+        where: { AttributeID: { in: attributeIds } },
+      });
     }
 
     // Group options by AttributeID
@@ -101,9 +92,6 @@ export async function GET(request: NextRequest) {
 
   } catch (error: any) {
     console.error('Error fetching attributes:', error);
-    return NextResponse.json(
-      { success: false, error: 'Database read error: ' + error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: 'Database read error: ' + error.message }, { status: 500 });
   }
 }

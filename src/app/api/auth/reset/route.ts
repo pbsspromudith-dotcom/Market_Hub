@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
@@ -17,15 +17,9 @@ export async function POST(req: Request) {
 
     // Find user with reset token
     console.log('[DEBUG Reset] Submitted token:', token);
-    const { data: user, error: queryError } = await supabase
-      .from('users')
-      .select('*')
-      .eq('reset_token', token.trim())
-      .maybeSingle();
-
-    if (queryError) {
-      console.error('[DEBUG Reset] Supabase query error:', queryError);
-    }
+    const user = await prisma.users.findFirst({
+      where: { reset_token: token.trim() },
+    });
 
     console.log('[DEBUG Reset] Found user:', user ? user.email : 'NONE');
 
@@ -66,18 +60,16 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Update password, mark as verified, and clear token
-    const { error: updateError } = await supabase
-      .from('users')
-      .update({
+    await prisma.users.update({
+      where: { id: user.id },
+      data: {
         password: hashedPassword,
         is_verified: true,
         verification_token: null,
         reset_token: null,
         reset_token_expiry: null,
-      })
-      .eq('id', user.id);
-
-    if (updateError) throw updateError;
+      },
+    });
 
     return NextResponse.json({ success: true, message: 'Password updated successfully.' });
   } catch (error) {

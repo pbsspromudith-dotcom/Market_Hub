@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
@@ -18,23 +18,21 @@ export async function POST(req: Request) {
     }
 
     // 1. Fetch current listing to verify owner/auth
-    const { data: listing, error: findError } = await supabase
-      .from('listings')
-      .select('user_id, parent_id')
-      .eq('id', parseInt(data.id, 10))
-      .maybeSingle();
+    const listing = await prisma.listings.findUnique({
+      where: { id: parseInt(data.id, 10) },
+      select: { user_id: true, parent_id: true },
+    });
 
-    if (findError || !listing) {
+    if (!listing) {
       return NextResponse.json({ success: false, error: 'Listing not found' }, { status: 404 });
     }
 
     // Verify owner or admin status
     if (listing.user_id !== parseInt(data.user_id, 10)) {
-      const { data: user } = await supabase
-        .from('users')
-        .select('role')
-        .eq('id', parseInt(data.user_id, 10))
-        .maybeSingle();
+      const user = await prisma.users.findUnique({
+        where: { id: parseInt(data.user_id, 10) },
+        select: { role: true },
+      });
       
       const userRole = user?.role?.trim().toLowerCase() || '';
       
@@ -44,9 +42,9 @@ export async function POST(req: Request) {
     }
 
     // 2. Perform UPDATE
-    const { error: updateError } = await supabase
-      .from('listings')
-      .update({
+    await prisma.listings.update({
+      where: { id: parseInt(data.id, 10) },
+      data: {
         title: data.title,
         price: parseFloat(data.price) || 0,
         category: data.category || null,
@@ -61,17 +59,18 @@ export async function POST(req: Request) {
         price_type: data.price_type || 'amount',
         latitude: data.latitude || null,
         longitude: data.longitude || null,
-      })
-      .eq('id', parseInt(data.id, 10));
-
-    if (updateError) throw updateError;
+      },
+    });
 
     // Sync edits to child/sibling listings (multi-city copies)
     const pId = listing.parent_id || parseInt(data.id, 10);
 
-    const { error: syncError } = await supabase
-      .from('listings')
-      .update({
+    await prisma.listings.updateMany({
+      where: {
+        OR: [{ id: pId }, { parent_id: pId }],
+        NOT: { id: parseInt(data.id, 10) },
+      },
+      data: {
         title: data.title,
         price: parseFloat(data.price) || 0,
         category: data.category || null,
@@ -82,11 +81,8 @@ export async function POST(req: Request) {
         youtube_link: data.youtube_link || null,
         facebook_link: data.facebook_link || null,
         price_type: data.price_type || 'amount',
-      })
-      .or(`id.eq.${pId},parent_id.eq.${pId}`)
-      .neq('id', parseInt(data.id, 10));
-
-    if (syncError) throw syncError;
+      },
+    });
 
     return NextResponse.json({ success: true, message: 'Listing updated successfully' }, { status: 200 });
 

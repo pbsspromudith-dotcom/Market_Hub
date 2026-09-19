@@ -1,27 +1,21 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function DELETE(req: Request) {
   try {
     const data = await req.json();
 
     if (!data.id) {
-      return NextResponse.json({ success: false, message: 'User ID is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: 'User ID required' }, { status: 400 });
     }
 
-    const { error } = await supabase
-      .from('users')
-      .delete()
-      .eq('id', data.id);
-
-    if (error) {
-      console.error('Supabase delete error:', error);
-      return NextResponse.json({ success: false, message: error.message || 'Failed to delete user' }, { status: 500 });
-    }
+    await prisma.users.delete({
+      where: { id: parseInt(data.id, 10) },
+    });
 
     return NextResponse.json({ success: true, message: 'User deleted successfully' });
-  } catch (error: any) {
-    console.error('Users delete error:', error);
-    return NextResponse.json({ success: false, message: error.message || 'Server error' }, { status: 500 });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return NextResponse.json({ success: false, error: 'Database error' }, { status: 500 });
   }
 }

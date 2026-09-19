@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import { extractCityName, getExpandedLocationKeywords, isLocationMatch } from '@/utils';
 
 export async function GET(req: Request) {
@@ -10,18 +10,16 @@ export async function GET(req: Request) {
     const userId = url.searchParams.get('user_id'); // For user's own listings
     const locationParam = url.searchParams.get('location') || url.searchParams.get('loc') || url.searchParams.get('city');
 
-    let query = supabase
-      .from('listings')
-      .select('*')
-      .order('created_at', { ascending: false });
+    // Build where clause
+    const where: any = {};
 
-    // Public reads: only show active listings
-    // Admin reads (show_all=true): show everything
-    // User's own listings: show all statuses for that user
     if (userId) {
-      query = query.eq('user_id', parseInt(userId, 10));
+      where.user_id = parseInt(userId, 10);
     } else if (!showAll) {
-      query = query.or('status.eq.active,status.is.null');
+      where.OR = [
+        { status: 'active' },
+        { status: null },
+      ];
     }
 
     // Filter by location / city (including expanded sub-cities) if provided
@@ -36,17 +34,17 @@ export async function GET(req: Request) {
       ) {
         const keywords = getExpandedLocationKeywords(cleanLoc);
         if (keywords.length === 1) {
-          query = query.ilike('location', `%${keywords[0]}%`);
+          where.location = { contains: keywords[0] };
         } else if (keywords.length > 1) {
-          const conditions = keywords.map(kw => `location.ilike.%${kw}%`).join(',');
-          query = query.or(conditions);
+          where.OR = keywords.map(kw => ({ location: { contains: kw } }));
         }
       }
     }
 
-    const { data: listingsList, error } = await query;
-
-    if (error) throw error;
+    const listingsList = await prisma.listings.findMany({
+      where,
+      orderBy: { created_at: 'desc' },
+    });
 
     // Strict in-memory verification filter to ensure precise location matching
     let validListings = listingsList || [];
@@ -124,18 +122,17 @@ export async function GET(req: Request) {
       .map(row => row.id);
 
     if (expiredIds.length > 0) {
-      supabase
-        .from('listings')
-        .update({
+      prisma.listings.updateMany({
+        where: { id: { in: expiredIds } },
+        data: {
           is_top_ad: false,
           is_highlighted: false,
           is_urgent: false,
           is_home_gallery: false,
-        })
-        .in('id', expiredIds)
-        .then(({ error }) => {
-          if (error) console.error('Error auto-clearing expired promotions in DB:', error);
-        });
+        },
+      }).catch((error: any) => {
+        console.error('Error auto-clearing expired promotions in DB:', error);
+      });
     }
 
     // Sort: Top ads first, then by newest

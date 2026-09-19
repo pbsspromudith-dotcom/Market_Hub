@@ -1,19 +1,16 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
-export const dynamic = 'force-dynamic';
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const { data: users, error } = await supabase
-      .from('users')
-      .select('id, name, email, role, avatar, join_date, phone')
-      .order('join_date', { ascending: false });
+    const users = await prisma.users.findMany({
+      orderBy: { id: 'desc' },
+    });
 
-    if (error) throw error;
-
-    return NextResponse.json({ success: true, data: users });
-  } catch (error: any) {
-    console.error('Users read error:', error);
-    return NextResponse.json({ success: false, message: 'Database error' }, { status: 500 });
+    const sanitized = users.map(({ password, ...rest }) => rest);
+    return NextResponse.json(sanitized);
+  } catch (error) {
+    console.error('Read users error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
   }
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -41,29 +41,21 @@ export async function POST(req: Request) {
     }
 
     // ── Determine approval template ──
-    // 1. Check category-specific template
-    // 2. Fall back to default template
     let approvalTemplate: any = null;
     let templateStages: any[] = [];
 
     const category = data.category || null;
 
     if (category) {
-      // Try to find a category-specific template (match by category name via category table)
-      const { data: catRow } = await supabase
-        .from('category')
-        .select('CategoryID')
-        .eq('CategoryName', category)
-        .eq('IsActive', true)
-        .maybeSingle();
+      const catRow = await prisma.category.findFirst({
+        where: { CategoryName: category, IsActive: true },
+        select: { CategoryID: true },
+      });
 
       if (catRow) {
-        const { data: catTemplate } = await supabase
-          .from('approval_templates')
-          .select('*')
-          .eq('category_id', catRow.CategoryID)
-          .eq('is_active', true)
-          .maybeSingle();
+        const catTemplate = await prisma.approval_templates.findFirst({
+          where: { category_id: catRow.CategoryID, is_active: true },
+        });
 
         if (catTemplate) {
           approvalTemplate = catTemplate;
@@ -73,12 +65,9 @@ export async function POST(req: Request) {
 
     // Fall back to default template
     if (!approvalTemplate) {
-      const { data: defaultTpl } = await supabase
-        .from('approval_templates')
-        .select('*')
-        .eq('is_default', true)
-        .eq('is_active', true)
-        .maybeSingle();
+      const defaultTpl = await prisma.approval_templates.findFirst({
+        where: { is_default: true, is_active: true },
+      });
 
       if (defaultTpl) {
         approvalTemplate = defaultTpl;
@@ -87,11 +76,10 @@ export async function POST(req: Request) {
 
     // Load template stages if we found a template
     if (approvalTemplate) {
-      const { data: tplStages } = await supabase
-        .from('approval_template_stages')
-        .select('*')
-        .eq('template_id', approvalTemplate.id)
-        .order('stage_order', { ascending: true });
+      const tplStages = await prisma.approval_template_stages.findMany({
+        where: { template_id: approvalTemplate.id },
+        orderBy: { stage_order: 'asc' },
+      });
 
       templateStages = tplStages || [];
     }
@@ -124,41 +112,27 @@ export async function POST(req: Request) {
       status: listingStatus,
     };
 
-    const { data: parentListing, error: parentError } = await supabase
-      .from('listings')
-      .insert(parentPayload)
-      .select()
-      .single();
+    const parentListing = await prisma.listings.create({
+      data: parentPayload,
+    });
 
-    if (parentError || !parentListing) {
-      throw parentError || new Error('Failed to create parent listing');
-    }
-    
     allIds.push(parentListing.id);
     const parentId = parentListing.id;
 
     // Insert Children (if multi-city)
     if (locations.length > 1) {
-      const childrenPayloads = locations.slice(1).map(loc => ({
-        ...parentPayload,
-        location: loc.location,
-        postal_code: loc.postal_code,
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        parent_id: parentId
-      }));
-
-      const { data: childrenListings, error: childrenError } = await supabase
-        .from('listings')
-        .insert(childrenPayloads)
-        .select('id');
-
-      if (childrenError) {
-        throw childrenError;
-      }
-      
-      if (childrenListings) {
-        allIds.push(...childrenListings.map(c => c.id));
+      for (const loc of locations.slice(1)) {
+        const child = await prisma.listings.create({
+          data: {
+            ...parentPayload,
+            location: loc.location,
+            postal_code: loc.postal_code,
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+            parent_id: parentId,
+          },
+        });
+        allIds.push(child.id);
       }
     }
 
@@ -177,23 +151,22 @@ export async function POST(req: Request) {
       }
 
       if (approvalRecords.length > 0) {
-        const { error: approvalError } = await supabase
-          .from('listing_approvals')
-          .insert(approvalRecords);
-
-        if (approvalError) {
+        try {
+          for (const record of approvalRecords) {
+            await prisma.listing_approvals.create({ data: record });
+          }
+        } catch (approvalError) {
           console.error('Failed to create approval records:', approvalError);
-          // Don't throw — the listing is created, just no approval tracking
         }
       }
     }
 
     // ── Send Notification Email to Admins ──
     try {
-      const { data: admins } = await supabase
-        .from('users')
-        .select('email')
-        .eq('role', 'admin');
+      const admins = await prisma.users.findMany({
+        where: { role: 'admin' },
+        select: { email: true },
+      });
 
       const adminEmails = (admins || []).map(a => a.email).filter(Boolean);
 

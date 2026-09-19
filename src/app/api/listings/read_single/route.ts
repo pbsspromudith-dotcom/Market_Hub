@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { prisma } from '@/lib/db';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -17,13 +17,11 @@ export async function GET(req: Request) {
   }
 
   try {
-    const { data: listing, error: findError } = await supabase
-      .from('listings')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
+    const listing = await prisma.listings.findUnique({
+      where: { id },
+    });
 
-    if (findError || !listing) {
+    if (!listing) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
@@ -43,24 +41,18 @@ export async function GET(req: Request) {
 
     let seller = null;
     if (listing.user_id) {
-      const { data: sellerData } = await supabase
-        .from('users')
-        .select('name, avatar, join_date, email, phone')
-        .eq('id', listing.user_id)
-        .maybeSingle();
-      
-      seller = sellerData;
+      seller = await prisma.users.findUnique({
+        where: { id: listing.user_id },
+        select: { name: true, avatar: true, join_date: true, email: true, phone: true },
+      });
     }
 
     // Increment views
     const currentViews = listing.views || 0;
-    await supabase
-      .from('listings')
-      .update({ views: currentViews + 1 })
-      .eq('id', id);
-    
-    // Update local variable
-    listing.views = currentViews + 1;
+    await prisma.listings.update({
+      where: { id },
+      data: { views: currentViews + 1 },
+    });
 
     // Fix image paths
     const fixImagePath = (path: string | null) => {
@@ -94,6 +86,7 @@ export async function GET(req: Request) {
     
     const formattedListing: any = {
       ...listing,
+      views: currentViews + 1,
       image: fixImagePath(image),
       allImages: allImages.map(fixImagePath),
       seller_name: seller?.name,
