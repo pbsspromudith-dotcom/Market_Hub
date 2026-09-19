@@ -50,7 +50,8 @@ export default function ThirdPartyScripts() {
         {`window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'AW-18199746339');`}
+        gtag('config', 'AW-18199746339');
+        gtag('config', 'AW-18460579752');`}
       </Script>
 
       {/* Google AdSense */}
