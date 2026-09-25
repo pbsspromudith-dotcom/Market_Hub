@@ -676,7 +676,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
     tag4: initialSeoSettings.homepage_hero_tag_4 || "Canada-Wide."
   });
   const [homepageAdCount, setHomepageAdCount] = useState(
-    parseInt(initialSeoSettings.homepage_ad_count || "12", 10) || 12
+    parseInt(initialSeoSettings.homepage_ad_count || "16", 10) || 16
   );
 
   const [serverMessage, setServerMessage] = useState<string>(
@@ -930,7 +930,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {homeGalleryItems.map((item: any) => (
                   <Link 
                     key={item.id} 
@@ -974,7 +974,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
         })()}
 
         {/* Recently Added & Sidebar */}
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 xl:gap-12 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-8 items-start">
           <div className="flex-grow w-full">
             <div className="flex justify-between items-end mb-6 sm:mb-8">
               <div>
@@ -992,7 +992,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-4.5 xl:gap-5">
               {listings
                 .filter((item: any) => {
                   const activeLoc = locationSearch || (typeof window !== "undefined" ? localStorage.getItem("user_location") : "") || "";
@@ -1004,7 +1004,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                   href={`/item/${item.id}`}
                   key={item.id}
                   onClick={() => window.scrollTo(0, 0)}
-                  className={`group rounded-2xl sm:rounded-[2rem] border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all ${item.is_featured ? 'bg-accent-beige' : 'bg-white'}`}
+                  className={`group rounded-2xl sm:rounded-[1.75rem] border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all flex flex-col ${item.is_featured ? 'bg-accent-beige' : 'bg-white'}`}
                 >
                   <div className="aspect-[4/3] relative flex items-center justify-center bg-slate-100 overflow-hidden">
                     <img
@@ -1017,30 +1017,30 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                       width="800"
                       height="600"
                       decoding="async"
-                      className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain p-3.5 sm:p-4 group-hover:scale-105 transition-transform duration-500"
                     />
                     <button 
                       aria-label="Add to favorites"
-                      className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors shadow-sm"
+                      className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 w-8 h-8 sm:w-9 sm:h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors shadow-sm"
                     >
-                      <span className="material-icons text-lg">
+                      <span className="material-icons text-base sm:text-lg">
                         favorite_border
                       </span>
                     </button>
                     {item.is_featured ? (
-                      <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 bg-accent-gold text-charcoal text-[10px] font-black px-2.5 py-1 rounded-xl shadow-lg">
+                      <div className="absolute top-3 left-3 sm:top-3.5 sm:left-3.5 bg-accent-gold text-charcoal text-[10px] font-black px-2.5 py-1 rounded-xl shadow-lg">
                         FEATURED
                       </div>
                     ) : null}
                   </div>
-                  <div className="p-5 sm:p-6">
-                    <div className="text-slate-900 font-black text-xl sm:text-2xl mb-1 sm:mb-2">
+                  <div className="p-4 sm:p-5 flex flex-col flex-grow">
+                    <div className="text-slate-900 font-black text-lg sm:text-xl xl:text-xl mb-1 sm:mb-1.5">
                       {formatPrice(item.price, item.price_type)}
                     </div>
-                    <h3 className="font-bold text-slate-800 line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem] text-base sm:text-lg group-hover:text-primary transition-colors mb-4">
+                    <h3 className="font-bold text-slate-800 line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] text-sm sm:text-base group-hover:text-primary transition-colors mb-3">
                       {item.title}
                     </h3>
-                    <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-3 sm:pt-4 mt-auto border-t border-slate-100">
+                    <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-wider pt-3 sm:pt-4 mt-auto border-t border-slate-100">
                       <span className="flex items-center gap-1 truncate">
                         <span className="material-icons text-[12px] text-slate-gray">
                           schedule
@@ -1061,7 +1061,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
           </div>
 
           {/* Sidebar */}
-          <aside className="w-full lg:w-80 space-y-6 sm:space-y-8 flex-shrink-0">
+          <aside className="w-full lg:w-72 xl:w-80 space-y-6 sm:space-y-8 flex-shrink-0">
             {!isLoggedIn && (
               <div className="bg-secondary rounded-2xl sm:rounded-[2.5rem] p-6 sm:p-8 text-white relative overflow-hidden group shadow-lg shadow-secondary/15">
                 <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-colors"></div>

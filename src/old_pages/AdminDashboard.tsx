@@ -23,6 +23,8 @@ const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<any[]>([]);
   const [isDeletingUser, setIsDeletingUser] = useState<number | null>(null);
   const [editingUser, setEditingUser] = useState<any>(null);
+  const [editingListing, setEditingListing] = useState<any>(null);
+  const [isSavingListing, setIsSavingListing] = useState(false);
 
   // Sub Master specific states
   const [activeSubMaster, setActiveSubMaster] = useState('category');
@@ -1056,6 +1058,57 @@ const AdminDashboard: React.FC = () => {
     });
   };
 
+  const handleUpdateListing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingListing) return;
+    setIsSavingListing(true);
+    try {
+      const currentUserId = JSON.parse(localStorage.getItem('user') || '{}')?.id;
+      const res = await fetch('/api/listings/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingListing.id,
+          user_id: currentUserId || editingListing.user_id,
+          is_admin: true,
+          title: editingListing.title,
+          price: parseFloat(editingListing.price) || 0,
+          price_type: editingListing.price_type || 'amount',
+          category: editingListing.category,
+          location: editingListing.location,
+          postal_code: editingListing.postal_code,
+          description: editingListing.description,
+          status: editingListing.status,
+          contact_email: editingListing.contact_email,
+          contact_phone: editingListing.contact_phone,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setListings(prev =>
+          prev.map((l: any) =>
+            l.id === editingListing.id
+              ? {
+                  ...l,
+                  ...editingListing,
+                  price: parseFloat(editingListing.price) || 0,
+                }
+              : l
+          )
+        );
+        showAlert('Listing updated successfully.', 'success');
+        setEditingListing(null);
+      } else {
+        showAlert(data.error || 'Failed to update listing', 'error');
+      }
+    } catch (err: any) {
+      console.error(err);
+      showAlert('Error updating listing: ' + (err.message || 'Unknown error'), 'error');
+    } finally {
+      setIsSavingListing(false);
+    }
+  };
+
   const handleBulkDelete = () => {
     if (selectedIds.size === 0) return;
     showConfirm({
@@ -1558,18 +1611,27 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button 
-                        onClick={() => handleDeleteListing(l.id)}
-                        disabled={isDeleting === l.id}
-                        className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors disabled:opacity-50 inline-flex"
-                        title="Delete Listing"
-                      >
-                        {isDeleting === l.id ? (
-                          <span className="material-icons text-sm animate-spin">sync</span>
-                        ) : (
-                          <span className="material-icons text-sm">delete</span>
-                        )}
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => setEditingListing({ ...l })}
+                          className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-colors inline-flex"
+                          title="Edit Listing"
+                        >
+                          <span className="material-icons text-sm">edit</span>
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteListing(l.id)}
+                          disabled={isDeleting === l.id}
+                          className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors disabled:opacity-50 inline-flex"
+                          title="Delete Listing"
+                        >
+                          {isDeleting === l.id ? (
+                            <span className="material-icons text-sm animate-spin">sync</span>
+                          ) : (
+                            <span className="material-icons text-sm">delete</span>
+                          )}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1731,6 +1793,161 @@ const AdminDashboard: React.FC = () => {
                 >
                   Save Changes
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Edit Listing Modal */}
+      {editingListing && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 w-full max-w-2xl shadow-2xl animate-in zoom-in-95 duration-200 my-8">
+            <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-xl font-black text-slate-900">Edit Listing</h3>
+                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                  ID: #{editingListing.id} • Quick adjustments & typo fixes
+                </p>
+              </div>
+              <button 
+                type="button"
+                onClick={() => setEditingListing(null)} 
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors"
+              >
+                <span className="material-icons text-sm">close</span>
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateListing} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingListing.title || ''}
+                    onChange={e => setEditingListing({ ...editingListing, title: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                    placeholder="Ad Title"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Price</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={editingListing.price !== undefined ? editingListing.price : ''}
+                      onChange={e => setEditingListing({ ...editingListing, price: e.target.value })}
+                      className="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Price Type</label>
+                  <select
+                    value={editingListing.price_type || 'amount'}
+                    onChange={e => setEditingListing({ ...editingListing, price_type: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                  >
+                    <option value="amount">Fixed Price</option>
+                    <option value="contact">Contact for Price</option>
+                    <option value="free">Free</option>
+                    <option value="swap">Swap / Trade</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Category</label>
+                  <input
+                    type="text"
+                    value={editingListing.category || ''}
+                    onChange={e => setEditingListing({ ...editingListing, category: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                    placeholder="e.g. Vehicles > Cars"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Status</label>
+                  <select
+                    value={editingListing.status || 'active'}
+                    onChange={e => setEditingListing({ ...editingListing, status: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                  >
+                    <option value="active">Active</option>
+                    <option value="pending_approval">Pending Approval</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Location</label>
+                  <input
+                    type="text"
+                    value={editingListing.location || ''}
+                    onChange={e => setEditingListing({ ...editingListing, location: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                    placeholder="City, Province (e.g. Toronto, ON)"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Postal Code</label>
+                  <input
+                    type="text"
+                    value={editingListing.postal_code || ''}
+                    onChange={e => setEditingListing({ ...editingListing, postal_code: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800"
+                    placeholder="Postal Code (e.g. M5V 2T6)"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Description</label>
+                <textarea
+                  rows={4}
+                  value={editingListing.description || ''}
+                  onChange={e => setEditingListing({ ...editingListing, description: e.target.value })}
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-medium text-slate-800 resize-y"
+                  placeholder="Listing description..."
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                <Link
+                  href={`/post-ad?edit=${editingListing.id}&return_to=/dashboard`}
+                  onClick={() => setEditingListing(null)}
+                  className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1.5 uppercase tracking-wider"
+                >
+                  <span className="material-icons text-sm">tune</span>
+                  Open Full Multi-Step Editor
+                </Link>
+
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setEditingListing(null)}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold uppercase tracking-wider transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingListing}
+                    className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 transition-all disabled:opacity-60 flex items-center gap-2"
+                  >
+                    {isSavingListing && <span className="material-icons text-sm animate-spin">sync</span>}
+                    {isSavingListing ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -3609,10 +3826,10 @@ const AdminDashboard: React.FC = () => {
                     type="number"
                     min="1"
                     max="100"
-                    value={seoSettings.homepage_ad_count || 12}
+                    value={seoSettings.homepage_ad_count || 16}
                     onChange={e => setSeoSettings({...seoSettings, homepage_ad_count: e.target.value})}
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-medium"
-                    placeholder="12"
+                    placeholder="16"
                   />
                 </div>
               </div>

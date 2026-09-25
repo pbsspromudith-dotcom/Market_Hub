@@ -650,7 +650,8 @@ const PostAd: React.FC = () => {
           // Verify owner or admin status
           const userStr = localStorage.getItem("user");
           const currentUser = userStr ? JSON.parse(userStr) : null;
-          if (!currentUser || (currentUser.id !== l.user_id && !currentUser.isAdmin && currentUser.role !== "admin")) {
+          const isAdmin = !!(currentUser && (currentUser.isAdmin === true || String(currentUser.role || '').trim().toLowerCase() === "admin" || String(currentUser.role || '').trim().toLowerCase() === "superadmin"));
+          if (!currentUser || (currentUser.id !== l.user_id && !isAdmin)) {
             showAlert("You are not authorized to edit this ad.", "error");
             navigate.push("/profile");
             return;
@@ -990,6 +991,11 @@ const PostAd: React.FC = () => {
 
       if (isEditMode) {
         payload.id = parseInt(editId!);
+        const userStr = localStorage.getItem("user");
+        const currentUser = userStr ? JSON.parse(userStr) : null;
+        if (currentUser && (currentUser.isAdmin || String(currentUser.role || '').trim().toLowerCase() === 'admin')) {
+          payload.is_admin = true;
+        }
       }
 
       const response = await fetch(urlEndpoint, {
@@ -1001,7 +1007,12 @@ const PostAd: React.FC = () => {
       if (data.success) {
         if (isEditMode) {
           showAlert("All saved! Your ad has been updated.", "success");
-          navigate.push("/item/" + editId);
+          const returnTo = searchParams?.get("return_to");
+          if (returnTo) {
+            navigate.push(returnTo);
+          } else {
+            navigate.push("/item/" + editId);
+          }
           return;
         }
 
