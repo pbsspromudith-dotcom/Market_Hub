@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import MonerisPayModal from '../components/MonerisPayModal';
+import PayPalCheckoutModal, { PayPalPromotionPayload } from '../components/PayPalCheckoutModal';
 import { formatPrice } from '../constants';
 import { useUI } from '../components/UIProvider';
 
@@ -29,11 +29,12 @@ const UserProfile: React.FC = () => {
     home_gallery_duration: 7
   });
 
-  // Moneris payment state
+  // PayPal Checkout payment state
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
-  const [payTicket, setPayTicket] = useState('');
+  const [payPayload, setPayPayload] = useState<PayPalPromotionPayload | null>(null);
   const [payAmount, setPayAmount] = useState(0);
-  const [payEnvironment, setPayEnvironment] = useState('qa');
+  const [paySubtotal, setPaySubtotal] = useState(0);
+  const [payTax, setPayTax] = useState(0);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<'listings' | 'messages'>('listings');
@@ -296,7 +297,9 @@ const UserProfile: React.FC = () => {
 
   const handlePromoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    const subtotal = getPromotionSubtotal();
+    const tax = getPromotionTax();
     const total = getTotalPromotionCost();
 
     if (total === 0) {
@@ -304,31 +307,16 @@ const UserProfile: React.FC = () => {
       return;
     }
 
-    try {
-      const response = await fetch('/api/payments/preload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          listing_id: selectedListing.id,
-          user_id: user.id,
-          ...promotionData
-        }),
-      });
-
-      const data = await response.json();
-      if (data.success) {
-        setPayTicket(data.ticket);
-        setPayAmount(data.amount);
-        setPayEnvironment(data.environment || 'qa');
-        setIsPromoteModalOpen(false);
-        setIsPayModalOpen(true);
-      } else {
-        showAlert(data.message || 'Failed to initialize payment process.', 'error');
-      }
-    } catch (err) {
-      console.error(err);
-      showAlert('Error connecting to the payment server. Please try again.', 'error');
-    }
+    setPayPayload({
+      listing_id: selectedListing.id,
+      user_id: user.id,
+      ...promotionData,
+    });
+    setPaySubtotal(subtotal);
+    setPayTax(tax);
+    setPayAmount(total);
+    setIsPromoteModalOpen(false);
+    setIsPayModalOpen(true);
   };
 
   const handlePaymentSuccess = (receiptId: string) => {
@@ -1076,11 +1064,13 @@ const UserProfile: React.FC = () => {
         </div>
       )}
 
-      {isPayModalOpen && (
-        <MonerisPayModal
-          ticket={payTicket}
+      {isPayModalOpen && payPayload && (
+        <PayPalCheckoutModal
+          payload={payPayload}
           amount={payAmount}
-          environment={payEnvironment}
+          subtotal={paySubtotal}
+          tax={payTax}
+          title={selectedListing?.title ? `Promote: ${selectedListing.title}` : undefined}
           onSuccess={handlePaymentSuccess}
           onCancel={handlePaymentCancel}
         />

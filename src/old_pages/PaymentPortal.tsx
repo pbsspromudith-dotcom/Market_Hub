@@ -3,23 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import CardVerificationModal from '../components/CardVerificationModal';
-import MonerisPayModal from '../components/MonerisPayModal';
 import InvoiceModal from '../components/InvoiceModal';
-import { useUI } from '../components/UIProvider';
 
 const PaymentPortal: React.FC = () => {
   const navigate = useRouter();
-  const { showAlert } = useUI();
   const [user, setUser] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showVerificationModal, setShowVerificationModal] = useState(false);
-  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
-  const [checkoutTicket, setCheckoutTicket] = useState('');
-  const [checkoutAmount, setCheckoutAmount] = useState(0);
-  const [isPreloading, setIsPreloading] = useState(false);
 
   useEffect(() => {
     const userStr = localStorage.getItem('user');
@@ -43,47 +34,23 @@ const PaymentPortal: React.FC = () => {
 
   if (!user) return null;
 
-  const totalSpent = transactions
-    .filter((tx) => tx.status === 'approved')
-    .reduce((sum, tx) => sum + parseFloat(tx.amount), 0);
+  const paidTransactions = transactions.filter(
+    (tx) => tx.status === 'approved' || tx.status === 'completed'
+  );
 
-  const activePromoCount = transactions.filter(
-    (tx) => tx.status === 'approved'
-  ).length;
+  const totalSpent = paidTransactions.reduce(
+    (sum, tx) => sum + parseFloat(tx.amount || 0),
+    0
+  );
 
-  const handleTestCheckout = async () => {
-    try {
-      setIsPreloading(true);
-      // Call preload with dummy data to test the integration
-      const res = await fetch('/api/payments/preload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: user.id,
-          listing_id: '9999', // Dummy listing ID for testing
-          custom_amount: 0.01, // Triggers $0.01 test price
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.ticket) {
-        setCheckoutTicket(data.ticket);
-        setCheckoutAmount(data.amount);
-        setShowCheckoutModal(true);
-      } else {
-        showAlert('Checkout Test Failed: ' + data.message, 'error');
-      }
-    } catch (err: any) {
-      showAlert('Error initializing checkout test.', 'error');
-    } finally {
-      setIsPreloading(false);
-    }
-  };
+  const activePromoCount = paidTransactions.length;
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 py-12 max-w-7xl mx-auto">
       {/* Back to Profile */}
       <div className="mb-8">
-        <Link href="/profile" 
+        <Link
+          href="/profile"
           className="inline-flex items-center gap-2 text-slate-500 hover:text-primary transition-colors font-bold text-xs uppercase tracking-widest bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm"
         >
           <span className="material-icons text-sm">arrow_back</span>
@@ -94,10 +61,20 @@ const PaymentPortal: React.FC = () => {
       {/* Header Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <div className="bg-gradient-to-r from-primary to-primary-light p-8 rounded-[2rem] text-white shadow-lg relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
+              backgroundSize: '24px 24px',
+            }}
+          ></div>
           <div className="relative z-10">
-            <span className="material-icons text-white/80 text-3xl mb-4 block">account_balance_wallet</span>
-            <p className="text-[10px] font-black uppercase tracking-widest text-white/70 mb-1">Total Promotional Spent</p>
+            <span className="material-icons text-white/80 text-3xl mb-4 block">
+              account_balance_wallet
+            </span>
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/70 mb-1">
+              Total Promotional Spent
+            </p>
             <p className="text-3xl font-black">${totalSpent.toFixed(2)} CAD</p>
           </div>
         </div>
@@ -108,7 +85,9 @@ const PaymentPortal: React.FC = () => {
               <span className="material-icons text-2xl">campaign</span>
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Active Promotion Payments</p>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">
+                Completed Promotion Payments
+              </p>
               <p className="text-2xl font-black text-slate-800">{activePromoCount}</p>
             </div>
           </div>
@@ -116,13 +95,17 @@ const PaymentPortal: React.FC = () => {
 
         <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col justify-center">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center">
-              <span className="material-icons text-2xl">shield</span>
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <span className="material-icons text-2xl">verified_user</span>
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Gateway Partner</p>
-              <p className="text-lg font-black text-slate-800">Moneris Checkout</p>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">PCI DSS Level 1 Secure</p>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">
+                Gateway Partner
+              </p>
+              <p className="text-lg font-black text-slate-800">PayPal Checkout</p>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                PayPal &amp; Credit / Debit Cards
+              </p>
             </div>
           </div>
         </div>
@@ -146,7 +129,9 @@ const PaymentPortal: React.FC = () => {
                 <span className="material-icons text-slate-300 text-4xl">payments</span>
               </div>
               <h3 className="text-lg font-black text-slate-700 mb-2">No Transactions</h3>
-              <p className="text-sm text-slate-400 font-medium">Any listing promotion payments you complete will be securely logged here.</p>
+              <p className="text-sm text-slate-400 font-medium">
+                Any listing promotion payments you complete will be securely logged here.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -156,48 +141,69 @@ const PaymentPortal: React.FC = () => {
                     <th className="px-6 py-4 rounded-l-xl">Details</th>
                     <th className="px-6 py-4">Amount</th>
                     <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Date & Receipt</th>
+                    <th className="px-6 py-4">Date &amp; Receipt</th>
                     <th className="px-6 py-4 rounded-r-xl text-right">Invoice</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm font-medium">
                   {transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <tr
+                      key={tx.id}
+                      className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    >
                       <td className="px-6 py-4">
                         <div>
-                          <p className="font-black text-slate-800">{tx.promotions_readable || 'Ad Promotion'}</p>
+                          <p className="font-black text-slate-800">
+                            {tx.promotions_readable || 'Ad Promotion'}
+                          </p>
                           <p className="text-xs text-slate-500 font-medium">
-                            Listing: {tx.listing_title ? (
-                              <Link href={`/item/${tx.listing_id}`} className="text-primary hover:underline">{tx.listing_title}</Link>
+                            Listing:{' '}
+                            {tx.listing_title ? (
+                              <Link
+                                href={`/item/${tx.listing_id}`}
+                                className="text-primary hover:underline"
+                              >
+                                {tx.listing_title}
+                              </Link>
                             ) : (
-                              <span className="text-slate-400 italic">Listing #{tx.listing_id}</span>
+                              <span className="text-slate-400 italic">
+                                Listing #{tx.listing_id}
+                              </span>
                             )}
                           </p>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-black text-slate-700">${parseFloat(tx.amount).toFixed(2)}</td>
+                      <td className="px-6 py-4 font-black text-slate-700">
+                        ${parseFloat(tx.amount).toFixed(2)}
+                      </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] uppercase font-black tracking-widest ${
-                          tx.status === 'approved' || tx.status === 'completed'
-                            ? 'bg-green-50 text-green-700' 
-                            : tx.status === 'declined' 
-                              ? 'bg-red-50 text-red-700' 
-                              : 'bg-amber-50 text-amber-700'
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${
+                        <span
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] uppercase font-black tracking-widest ${
                             tx.status === 'approved' || tx.status === 'completed'
-                              ? 'bg-green-500' 
-                              : tx.status === 'declined' 
-                                ? 'bg-red-500' 
-                                : 'bg-amber-500'
-                          }`}></span>
+                              ? 'bg-green-50 text-green-700'
+                              : tx.status === 'declined'
+                                ? 'bg-red-50 text-red-700'
+                                : 'bg-amber-50 text-amber-700'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              tx.status === 'approved' || tx.status === 'completed'
+                                ? 'bg-green-500'
+                                : tx.status === 'declined'
+                                  ? 'bg-red-500'
+                                  : 'bg-amber-500'
+                            }`}
+                          ></span>
                           {tx.status}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-xs text-slate-500 font-bold">
                         <p>{new Date(tx.created_at).toLocaleString('en-CA')}</p>
                         {tx.receipt_id && (
-                          <p className="text-[10px] text-slate-400 font-mono mt-0.5">Receipt: {tx.receipt_id}</p>
+                          <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                            Receipt: {tx.receipt_id}
+                          </p>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right">
@@ -231,7 +237,10 @@ const PaymentPortal: React.FC = () => {
                 { name: 'Urgent', price: '$5.99', desc: 'Urgent call-out ribbon tag' },
                 { name: 'Home Page', price: '$14.99', desc: 'Featured on home carousel' },
               ].map((pkg) => (
-                <li key={pkg.name} className="flex justify-between items-start border-b border-primary/10 pb-3 last:border-0 last:pb-0">
+                <li
+                  key={pkg.name}
+                  className="flex justify-between items-start border-b border-primary/10 pb-3 last:border-0 last:pb-0"
+                >
                   <div>
                     <h4 className="font-black text-slate-800 text-sm">{pkg.name}</h4>
                     <p className="text-xs text-slate-500 font-medium">{pkg.desc}</p>
@@ -250,54 +259,27 @@ const PaymentPortal: React.FC = () => {
               Payment Security
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed font-medium">
-              We process credit card transactions securely using Moneris Checkout. We do not store credit card details directly on our server. All data entry is securely routed to Moneris' PCI compliant environment.
+              All promotion payments are processed securely via PayPal Checkout. You can pay with your PayPal balance or directly using Visa, Mastercard, or American Express debit and credit cards—we never store your card details on HitAds servers.
             </p>
-            <button
-              onClick={() => setShowVerificationModal(true)}
-              className="mt-6 w-full py-3 px-4 bg-white border-2 border-primary text-primary font-bold rounded-xl hover:bg-primary/5 transition-colors flex items-center justify-center gap-2 text-sm"
-            >
-              <span className="material-icons text-base">credit_score</span>
-              Verify & Save Card
-            </button>
-            <button
-              onClick={handleTestCheckout}
-              disabled={isPreloading}
-              className="mt-3 w-full py-3 px-4 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 text-sm shadow-lg shadow-primary/20 disabled:opacity-50"
-            >
-              {isPreloading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <span className="material-icons text-base">shopping_cart</span>
-              )}
-              Test Checkout ($0.01)
-            </button>
+            <div className="mt-6 space-y-3">
+              <Link
+                href="/post-ad"
+                className="w-full py-3 px-4 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 text-sm shadow-lg shadow-primary/20"
+              >
+                <span className="material-icons text-base">add_circle</span>
+                Post &amp; Promote an Ad
+              </Link>
+              <Link
+                href="/profile"
+                className="w-full py-3 px-4 bg-white border-2 border-primary text-primary font-bold rounded-xl hover:bg-primary/5 transition-colors flex items-center justify-center gap-2 text-sm"
+              >
+                <span className="material-icons text-base">rocket_launch</span>
+                Promote Existing Listing
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-
-      {showVerificationModal && (
-        <CardVerificationModal
-          onSuccess={(receiptId) => {
-            showAlert('Card successfully verified! Receipt: ' + receiptId, 'success');
-            setShowVerificationModal(false);
-          }}
-          onCancel={() => setShowVerificationModal(false)}
-        />
-      )}
-
-      {showCheckoutModal && checkoutTicket && (
-        <MonerisPayModal
-          ticket={checkoutTicket}
-          amount={checkoutAmount}
-          environment="qa"
-          onSuccess={(receiptId) => {
-            showAlert('Test Checkout Successful! Receipt: ' + receiptId, 'success');
-            setShowCheckoutModal(false);
-            window.location.reload();
-          }}
-          onCancel={() => setShowCheckoutModal(false)}
-        />
-      )}
 
       {selectedInvoice && (
         <InvoiceModal

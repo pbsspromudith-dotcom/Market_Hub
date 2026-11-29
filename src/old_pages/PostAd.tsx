@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { trackListingSubmission } from "../analytics";
-import MonerisPayModal from "../components/MonerisPayModal";
+import PayPalCheckoutModal, { PayPalPromotionPayload } from "../components/PayPalCheckoutModal";
 import { useUI } from "../components/UIProvider";
 import LocationAutocomplete from "../components/LocationAutocomplete";
 import PricingPlansModal from "../components/PricingPlansModal";
@@ -330,11 +330,12 @@ const PostAd: React.FC = () => {
     };
   };
 
-  // Moneris Checkout payment state
+  // PayPal Checkout payment state
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
-  const [payTicket, setPayTicket] = useState("");
+  const [payPayload, setPayPayload] = useState<PayPalPromotionPayload | null>(null);
   const [payAmount, setPayAmount] = useState(0);
-  const [payEnvironment, setPayEnvironment] = useState("qa");
+  const [paySubtotal, setPaySubtotal] = useState(0);
+  const [payTax, setPayTax] = useState(0);
   const [createdListingId, setCreatedListingId] = useState<number | null>(null);
   const [createdNeedsApproval, setCreatedNeedsApproval] = useState(false);
   const [title, setTitle] = useState("");
@@ -1031,42 +1032,23 @@ const PostAd: React.FC = () => {
 
         if (hasCharges) {
           setCreatedListingId(data.id);
-
-          const preloadRes = await fetch("/api/payments/preload", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              listing_id: data.id,
-              user_id: userId,
-              plan: planToUse !== 'free' ? planToUse : undefined,
-              is_top_ad: promotionData.is_top_ad,
-              top_ad_duration: promotionData.top_ad_duration,
-              is_highlighted: promotionData.is_highlighted,
-              highlighted_duration: promotionData.highlighted_duration,
-              is_urgent: promotionData.is_urgent,
-              urgent_duration: promotionData.urgent_duration,
-              is_home_gallery: promotionData.is_home_gallery,
-              home_gallery_duration: promotionData.home_gallery_duration,
-            }),
+          setPayPayload({
+            listing_id: data.id,
+            user_id: userId,
+            plan: planToUse !== 'free' ? planToUse : undefined,
+            is_top_ad: promotionData.is_top_ad,
+            top_ad_duration: promotionData.top_ad_duration,
+            is_highlighted: promotionData.is_highlighted,
+            highlighted_duration: promotionData.highlighted_duration,
+            is_urgent: promotionData.is_urgent,
+            urgent_duration: promotionData.urgent_duration,
+            is_home_gallery: promotionData.is_home_gallery,
+            home_gallery_duration: promotionData.home_gallery_duration,
           });
-          const preloadData = await preloadRes.json();
-          if (preloadData.success) {
-            setPayTicket(preloadData.ticket);
-            setPayAmount(preloadData.amount);
-            setPayEnvironment(preloadData.environment || "qa");
-            setIsPayModalOpen(true);
-          } else {
-            showAlert(
-              "Your ad was created, but we couldn't start the promotion payment: " +
-                (preloadData.message || "Unknown error"),
-              "error"
-            );
-            if (isPending) {
-              navigate.push("/profile");
-            } else {
-              navigate.push("/item/" + data.id);
-            }
-          }
+          setPaySubtotal(grandTotal.subtotal);
+          setPayTax(grandTotal.tax);
+          setPayAmount(grandTotal.total);
+          setIsPayModalOpen(true);
         } else if (isPending) {
           showAlert(
             "Ad submitted! We'll review it and let you know once it's live.",
@@ -3345,7 +3327,7 @@ const PostAd: React.FC = () => {
               {step === 4 && [
                 { title: "Bright Natural Light", desc: "Take photos in daylight showing front, rear, interior, and all key angles." },
                 { title: "Accurate Location", desc: "Set your exact city or postal code so local buyers find your ad easily." },
-                { title: "Verified Moneris Checkout", desc: "HitAds uses Moneris encrypted Canadian payment processing for paid promotions." },
+                { title: "Verified PayPal & Card Checkout", desc: "HitAds uses PayPal encrypted payment processing for PayPal and Debit/Credit Card promotions." },
               ].map((tip, i) => (
                 <li key={i} className="flex gap-3">
                   <div className="w-5 h-5 bg-primary/10 text-primary text-[10px] font-black rounded-full flex items-center justify-center shrink-0 mt-0.5">
@@ -3367,7 +3349,7 @@ const PostAd: React.FC = () => {
               HitAds Canada Verified
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
-              Free ads Canada-wide. All paid promotions are securely processed with Moneris.
+              Free ads Canada-wide. All paid promotions are securely processed with PayPal &amp; Credit/Debit Cards.
             </p>
           </div>
         </aside>
@@ -3382,12 +3364,14 @@ const PostAd: React.FC = () => {
         isSubmitting={isPublishing}
       />
 
-      {/* Moneris Payment Modal */}
-      {isPayModalOpen && (
-        <MonerisPayModal
-          ticket={payTicket}
+      {/* PayPal Payment Modal */}
+      {isPayModalOpen && payPayload && (
+        <PayPalCheckoutModal
+          payload={payPayload}
           amount={payAmount}
-          environment={payEnvironment}
+          subtotal={paySubtotal}
+          tax={payTax}
+          title={title ? `Promote: ${title}` : undefined}
           onSuccess={handlePaymentSuccess}
           onCancel={handlePaymentCancel}
         />

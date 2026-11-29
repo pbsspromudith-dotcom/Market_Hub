@@ -33,12 +33,22 @@ export interface InvoiceData {
 }
 
 const nameMap: Record<string, string> = {
+  plan_boost: 'Boost Plan',
+  plan_premium: 'Premium Plan',
   top_ad: 'Top Ad',
   highlighted: 'Highlighted',
   urgent: 'Urgent',
   home_gallery: 'Home Page',
   test_checkout: 'Test Checkout',
 };
+
+function formatPaymentMethod(paymentType?: string | null): string {
+  const normalized = (paymentType || '').trim().toLowerCase();
+  if (normalized === 'paypal_card') return 'Credit / Debit Card (PayPal)';
+  if (normalized === 'paypal_checkout' || normalized === 'paypal') return 'PayPal Checkout';
+  if (normalized === 'moneris_checkout') return 'Credit Card (Legacy)';
+  return paymentType ? paymentType : 'PayPal Checkout';
+}
 
 export function buildInvoiceData(tx: any, user?: any, listing?: any): InvoiceData {
   const total = parseFloat(tx.amount || 0);
@@ -90,7 +100,7 @@ export function buildInvoiceData(tx: any, user?: any, listing?: any): InvoiceDat
     rawDate: tx.created_at,
     receiptId: tx.receipt_id || tx.ticket || 'N/A',
     status: (tx.status || 'completed').toUpperCase(),
-    paymentMethod: tx.payment_type || 'Credit Card (Moneris Checkout)',
+    paymentMethod: formatPaymentMethod(tx.payment_type),
     customer: {
       id: user?.id || tx.user_id || 'N/A',
       name: user?.name || tx.user_name || 'Valued Customer',
@@ -203,7 +213,7 @@ export function generateInvoiceEmailHtml(invoice: InvoiceData): string {
       <!-- Footer Note -->
       <div style="background-color: #f8fafc; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;">
         <p style="margin: 0; font-size: 11px; color: #64748b; font-weight: 600;">
-          Payment processed securely via Moneris Checkout. This is an official tax invoice/receipt for your records.
+          Payment processed securely via PayPal Checkout. This is an official tax invoice/receipt for your records.
         </p>
       </div>
     </div>

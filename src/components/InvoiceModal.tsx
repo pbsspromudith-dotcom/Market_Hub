@@ -199,7 +199,7 @@ export default function InvoiceModal({ invoice, onClose }: InvoiceModalProps) {
           <div className="border-t border-slate-100 pt-6 text-center text-slate-400 text-[11px] font-medium leading-relaxed">
             <p className="font-bold text-slate-500">Thank you for choosing HitAds.ca!</p>
             <p>This is an officially generated electronic receipt and tax invoice for your records.</p>
-            <p className="text-[10px] text-slate-400 mt-1 font-mono">HitAds Canada • HST/GST Registered • PCI DSS Compliant Moneris Checkout</p>
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">HitAds Canada • HST/GST Registered • Secure PayPal Checkout</p>
           </div>
 
         </div>
