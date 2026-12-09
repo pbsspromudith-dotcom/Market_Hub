@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail } from '@/lib/email';
 import { buildInvoiceData, generateInvoiceEmailHtml } from '@/lib/invoice';
-import { capturePayPalOrder } from '@/lib/paypal';
+import { capturePayPalOrder, extractPayPalError } from '@/lib/paypal';
 
 export async function POST(req: Request) {
   try {
@@ -16,12 +16,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Find the pending transaction by PayPal Order ID (`ticket` column)
+    // 1. Find the pending (or previously declined retryable) transaction by PayPal Order ID (`ticket` column)
     const { data: transaction } = await supabase
       .from('transactions')
       .select('*')
       .eq('ticket', orderId)
-      .eq('status', 'pending')
+      .in('status', ['pending', 'declined'])
       .maybeSingle();
 
     if (!transaction) {
@@ -53,20 +53,38 @@ export async function POST(req: Request) {
     try {
       captureResult = await capturePayPalOrder(orderId);
     } catch (captureErr: any) {
+      const parsedErr = extractPayPalError(
+        captureErr,
+        'PayPal capture failed. Your card/account was not charged.'
+      );
+      const isRecoverable = parsedErr.issue === 'INSTRUMENT_DECLINED';
+
+      // Keep status `pending` on recoverable INSTRUMENT_DECLINED so PayPal `actions.restart()`
+      // can retry capturing the same orderId cleanly after the buyer updates their card.
       await supabase
         .from('transactions')
         .update({
-          status: 'declined',
-          response_code: 'CAPTURE_ERROR',
+          status: isRecoverable ? 'pending' : 'declined',
+          response_code: parsedErr.issue || 'CAPTURE_ERROR',
         })
         .eq('id', transaction.id);
+
+      const status =
+        parsedErr.httpStatus && parsedErr.httpStatus >= 400 && parsedErr.httpStatus < 600
+          ? parsedErr.httpStatus
+          : isRecoverable
+          ? 422
+          : 402;
 
       return NextResponse.json(
         {
           success: false,
-          message: captureErr.message || 'PayPal capture failed. Your card/account was not charged.',
+          message: parsedErr.message,
+          issue: parsedErr.issue || null,
+          debugId: parsedErr.debugId || null,
+          recoverable: isRecoverable,
         },
-        { status: 402 }
+        { status }
       );
     }
 
@@ -168,6 +186,8 @@ export async function POST(req: Request) {
         status: 'completed',
         receipt_id: receiptId,
         payment_type: captureResult.paymentType,
+        card_brand: captureResult.cardBrand,
+        card_last_digits: captureResult.cardLastDigits,
       },
       user,
       listing
@@ -192,6 +212,9 @@ export async function POST(req: Request) {
       order_id: orderId,
       receipt_id: receiptId,
       payment_type: captureResult.paymentType,
+      card_brand: captureResult.cardBrand,
+      card_last_digits: captureResult.cardLastDigits,
+      card_type: captureResult.cardType,
       invoice: invoiceData,
       promotions_activated: promotions,
       expires_at: expiresAt.toISOString(),

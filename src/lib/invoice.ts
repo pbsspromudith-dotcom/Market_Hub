@@ -42,7 +42,15 @@ const nameMap: Record<string, string> = {
   test_checkout: 'Test Checkout',
 };
 
-function formatPaymentMethod(paymentType?: string | null): string {
+function formatPaymentMethod(
+  paymentType?: string | null,
+  cardBrand?: string | null,
+  cardLastDigits?: string | null
+): string {
+  if (cardBrand) {
+    const suffix = cardLastDigits ? ` •••• ${cardLastDigits}` : '';
+    return `${cardBrand}${suffix} (PayPal)`;
+  }
   const normalized = (paymentType || '').trim().toLowerCase();
   if (normalized === 'paypal_card') return 'Credit / Debit Card (PayPal)';
   if (normalized === 'paypal_checkout' || normalized === 'paypal') return 'PayPal Checkout';
@@ -100,7 +108,7 @@ export function buildInvoiceData(tx: any, user?: any, listing?: any): InvoiceDat
     rawDate: tx.created_at,
     receiptId: tx.receipt_id || tx.ticket || 'N/A',
     status: (tx.status || 'completed').toUpperCase(),
-    paymentMethod: formatPaymentMethod(tx.payment_type),
+    paymentMethod: formatPaymentMethod(tx.payment_type, tx.card_brand, tx.card_last_digits),
     customer: {
       id: user?.id || tx.user_id || 'N/A',
       name: user?.name || tx.user_name || 'Valued Customer',

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { createPayPalOrder, getPayPalCurrency } from '@/lib/paypal';
+import { createPayPalOrder, extractPayPalError, getPayPalCurrency } from '@/lib/paypal';
 
 export async function POST(req: Request) {
   try {
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
       urgent_duration = 7,
       is_home_gallery,
       home_gallery_duration = 7,
+      payment_source,
     } = body;
 
     const parsedUserId = parseInt(String(user_id), 10) || 1;
@@ -121,6 +122,11 @@ export async function POST(req: Request) {
       description: `HitAds.ca Listing #${parsedListingId} Promotion`,
     });
 
+    const initialPaymentType =
+      String(payment_source || '').toLowerCase() === 'card'
+        ? 'paypal_card'
+        : 'paypal_checkout';
+
     // Save pending transaction record in database (stores PayPal Order ID in `ticket`)
     const { error: insertError } = await supabase.from('transactions').insert({
       user_id: parsedUserId,
@@ -128,7 +134,7 @@ export async function POST(req: Request) {
       ticket: orderId,
       amount: total,
       promotions: selectedPromotions.join(','),
-      payment_type: 'paypal_checkout',
+      payment_type: initialPaymentType,
       status: 'pending',
     });
 
@@ -145,9 +151,19 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('PayPal create-order error:', error);
+    const parsed = extractPayPalError(error, 'Failed to create PayPal order');
+    const status =
+      parsed.httpStatus && parsed.httpStatus >= 400 && parsed.httpStatus < 600
+        ? parsed.httpStatus
+        : 500;
     return NextResponse.json(
-      { success: false, message: error.message || 'Failed to create PayPal order' },
-      { status: 500 }
+      {
+        success: false,
+        message: parsed.message,
+        issue: parsed.issue || null,
+        debugId: parsed.debugId || null,
+      },
+      { status }
     );
   }
 }

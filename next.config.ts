@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     cpus: 2,
     workerThreads: false,
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   allowedDevOrigins: ["192.168.1.100"],
 };
