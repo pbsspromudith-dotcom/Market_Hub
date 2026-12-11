@@ -743,20 +743,20 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
   return (
     <div className="overflow-x-hidden w-full">
       {/* Hero Section */}
-      <section className="bg-gradient-mesh border-b border-slate-100 pt-10 pb-12 sm:pt-16 sm:pb-18 md:pt-20 md:pb-24 relative overflow-hidden">
+      <section className="bg-gradient-mesh border-b border-slate-100 pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-16 relative overflow-hidden">
         <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 sm:w-96 h-72 sm:h-96 bg-primary-soft/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 sm:w-80 h-64 sm:h-80 bg-primary-light/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-10 text-center relative z-10 mx-auto">
-          <span className="inline-block py-1.5 px-4 rounded-full bg-primary-soft/20 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-4 sm:mb-6">
+          <span className="inline-block py-1.5 px-4 rounded-full bg-primary-soft/20 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-3 sm:mb-5">
             Global Standards. Local Trading.
           </span>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-4 sm:mb-6 tracking-tight text-slate-900 leading-[1.15]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black mb-3 sm:mb-5 tracking-tight text-slate-900 leading-[1.12]">
             {heroText.title1}
             <br />
             <span className="text-primary-light">{heroText.title2}</span>
           </h1>
-          <p className="text-sm sm:text-lg md:text-xl mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed font-bold flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+          <p className="text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed font-bold flex flex-wrap items-center justify-center gap-2 sm:gap-4">
             <span className="w-8 sm:w-10 h-[2px] bg-secondary hidden sm:inline-block"></span>
             <span className="text-slate-800">{heroText.tag1}</span>
             <span className="text-secondary">{heroText.tag2}</span>
@@ -822,9 +822,9 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
         </div>
       </section>
 
-      <main className="w-full max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-16 md:py-20">
+      <main className="w-full max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14">
         {/* Categories Grid Section */}
-        <section className="mb-16 sm:mb-24 md:mb-28">
+        <section className="mb-12 sm:mb-16 lg:mb-20">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 mb-6 sm:mb-10">
             <div>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-1 sm:mb-2">
@@ -992,7 +992,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-4.5 xl:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
               {listings
                 .filter((item: any) => {
                   const activeLoc = locationSearch || (typeof window !== "undefined" ? localStorage.getItem("user_location") : "") || "";

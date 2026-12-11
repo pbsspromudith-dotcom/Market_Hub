@@ -1320,18 +1320,18 @@ const AdminDashboard: React.FC = () => {
   if (!mounted) return null;
 
   return (
-    <div className="max-w-[1600px] mx-auto px-6 py-10">
-      <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black">{userRole === 'seo' ? 'SEO Dashboard' : 'Dashboard Overview'}</h1>
-          <p className="text-slate-500 font-medium">{userRole === 'seo' ? 'Manage SEO settings, listing metadata, and homepage content.' : `Welcome back, ${userName}. Here's what's happening today.`}</p>
+          <h1 className="text-2xl sm:text-3xl font-black">{userRole === 'seo' ? 'SEO Dashboard' : 'Dashboard Overview'}</h1>
+          <p className="text-sm text-slate-500 font-medium">{userRole === 'seo' ? 'Manage SEO settings, listing metadata, and homepage content.' : `Welcome back, ${userName}. Here's what's happening today.`}</p>
         </div>
-        <div className="flex gap-4">
-          <div className="relative">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:flex-initial">
             <span className="material-icons absolute left-4 top-2.5 text-slate-400">search</span>
-            <input className="pl-12 pr-4 py-2.5 bg-white border-slate-200 rounded-xl w-72 text-sm" placeholder="Search orders, users..." />
+            <input className="pl-12 pr-4 py-2.5 bg-white border-slate-200 rounded-xl w-full md:w-72 text-sm" placeholder="Search orders, users..." />
           </div>
-          <button className="w-11 h-11 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 hover:text-primary transition-colors relative">
+          <button className="w-11 h-11 shrink-0 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 hover:text-primary transition-colors relative">
             <span className="material-icons">notifications</span>
             <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
           </button>

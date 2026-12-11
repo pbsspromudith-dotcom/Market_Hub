@@ -109,21 +109,21 @@ const ItemDetails: React.FC = () => {
   if (!listing) return <div className="p-20 text-center font-bold text-red-500">Listing not found.</div>;
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 lg:py-10">
-      <nav className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
+    <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
+      <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-5">
         <Link href="/" className="hover:text-primary">Home</Link>
         <span className="material-icons text-xs">chevron_right</span>
         <Link href="/search" className="hover:text-primary">{listing.category}</Link>
         <span className="material-icons text-xs">chevron_right</span>
-        <span className="text-slate-900 truncate max-w-[160px]">{listing.title}</span>
+        <span className="text-slate-900 truncate max-w-[150px] sm:max-w-[280px] md:max-w-md">{listing.title}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
-        <div className="lg:col-span-8 space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <div className="lg:col-span-8 space-y-6 lg:space-y-8">
           {/* Header Info */}
-          <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
-            <div className="flex justify-between items-start mb-4">
-              <h1 className="text-3xl font-black text-slate-900 leading-tight">{listing.title}</h1>
+          <div className="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2rem] border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-start gap-3 mb-4">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 leading-tight">{listing.title}</h1>
               <div className="flex gap-3">
                 <button className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-primary transition-all">
                   <span className="material-icons">share</span>

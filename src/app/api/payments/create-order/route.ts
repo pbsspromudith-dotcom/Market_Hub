@@ -114,16 +114,18 @@ export async function POST(req: Request) {
     const orderNo = `HITADS-${parsedListingId}-${Date.now()}`;
 
     // Create PayPal order server-side
+    const normalizedSource = String(payment_source || '').trim().toLowerCase();
     const { orderId } = await createPayPalOrder({
       amount: total,
       currency,
       referenceId: orderNo,
       customId: `listing:${parsedListingId}|user:${parsedUserId}`,
       description: `HitAds.ca Listing #${parsedListingId} Promotion`,
+      paymentSource: normalizedSource || undefined,
     });
 
     const initialPaymentType =
-      String(payment_source || '').toLowerCase() === 'card'
+      normalizedSource === 'card' || normalizedSource === 'card_fields'
         ? 'paypal_card'
         : 'paypal_checkout';
 

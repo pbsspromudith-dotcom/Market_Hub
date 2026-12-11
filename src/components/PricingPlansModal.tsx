@@ -30,34 +30,34 @@ export const PricingPlansModal: React.FC<PricingPlansModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[999] flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto bg-slate-900/60 backdrop-blur-sm animate-fade-in">
       <div 
-        className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-auto animate-scale-up"
+        className="relative w-full max-w-5xl max-h-[92dvh] flex flex-col bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-auto animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
           disabled={isSubmitting}
-          className="absolute top-5 right-5 z-10 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer"
+          className="absolute top-4 right-4 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer"
           aria-label="Close"
         >
           <span className="material-icons text-xl">close</span>
         </button>
 
         {/* Modal Header */}
-        <div className="pt-10 pb-6 px-6 text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight mb-2">
+        <div className="pt-6 sm:pt-8 pb-4 sm:pb-5 px-6 text-center max-w-2xl mx-auto shrink-0">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#111827] tracking-tight mb-1.5">
             Pick Your HitAds Plan
           </h2>
-          <p className="text-sm sm:text-base text-slate-500 font-medium">
+          <p className="text-xs sm:text-sm md:text-base text-slate-500 font-medium">
             Choose the level of visibility that works for your ad.
           </p>
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className="px-6 sm:px-10 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div className="px-4 sm:px-8 pb-6 sm:pb-8 overflow-y-auto flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch pt-2">
             
             {/* 1. FREE PLAN */}
             <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 hover:border-slate-300 hover:shadow-lg transition-all duration-200">
@@ -103,7 +103,7 @@ export const PricingPlansModal: React.FC<PricingPlansModalProps> = ({
             </div>
 
             {/* 2. BOOST PLAN (MOST POPULAR) */}
-            <div className="relative flex flex-col rounded-2xl border-2 border-[#2563eb] bg-white p-7 shadow-xl shadow-blue-500/10 hover:shadow-2xl hover:shadow-blue-500/15 transition-all duration-200 scale-[1.02] z-10">
+            <div className="relative flex flex-col rounded-2xl border-2 border-[#2563eb] bg-white p-5 sm:p-6 shadow-xl shadow-blue-500/10 hover:shadow-2xl hover:shadow-blue-500/15 transition-all duration-200 md:scale-[1.02] z-10">
               {/* Most Popular Banner */}
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#1d4ed8] text-white text-[11px] font-black uppercase tracking-widest py-1 px-4 rounded-full shadow-md">
                 MOST POPULAR
@@ -232,9 +232,12 @@ export const PricingPlansModal: React.FC<PricingPlansModalProps> = ({
           </div>
 
           {/* Footnote Caption */}
-          <div className="mt-8 text-center">
+          <div className="mt-8 text-center space-y-2">
             <p className="text-xs sm:text-sm text-slate-400 font-medium">
               Premium Multi-City Posting lets the same ad appear in up to 5 cities selected by the advertiser.
+            </p>
+            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+              Secure Checkout via PayPal • PayPal Account, Visa, Mastercard, Amex &amp; Discover Accepted
             </p>
           </div>
         </div>

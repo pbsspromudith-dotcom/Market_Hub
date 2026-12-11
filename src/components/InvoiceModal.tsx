@@ -61,11 +61,11 @@ export default function InvoiceModal({ invoice, onClose }: InvoiceModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-100/80 overflow-hidden flex flex-col my-8 animate-in zoom-in-95 duration-200 print:shadow-none print:border-none print:m-0 print:w-full print:max-w-none print:rounded-none">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] shadow-2xl border border-slate-100/80 overflow-y-auto flex flex-col my-auto animate-in zoom-in-95 duration-200 print:max-h-none print:overflow-visible print:shadow-none print:border-none print:m-0 print:w-full print:max-w-none print:rounded-none">
         
         {/* Modal Action Bar (Hidden on print) */}
-        <div className="px-8 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center print:hidden">
+        <div className="px-4 sm:px-8 py-3.5 sm:py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2 print:hidden shrink-0">
           <div className="flex items-center gap-2">
             <span className="material-icons text-primary text-xl">receipt_long</span>
             <span className="text-xs font-black text-slate-700 uppercase tracking-widest">

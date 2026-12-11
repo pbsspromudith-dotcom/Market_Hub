@@ -153,10 +153,10 @@ const Layout: React.FC<LayoutProps> = ({
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100">
-        <div className="w-full px-4 sm:px-6 lg:px-10">
-          <div className="flex justify-between items-center h-20 md:h-24 gap-4 lg:gap-8">
+        <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16 md:h-[72px] lg:h-20 gap-3 md:gap-4 lg:gap-6">
             {/* Logo Section */}
-            <div className="flex-1 shrink-0 flex items-center justify-start">
+            <div className="shrink-0 flex items-center justify-start">
               <Link href="/" className="flex items-center gap-1">
                 <img
                   src="/logo.png?v=2"
@@ -164,17 +164,17 @@ const Layout: React.FC<LayoutProps> = ({
                   width="240"
                   height="80"
                   fetchPriority="high"
-                  className="h-14 md:h-20 w-auto object-contain transition-transform hover:scale-105"
+                  className="h-11 sm:h-12 md:h-14 lg:h-16 w-auto object-contain transition-transform hover:scale-105"
                 />
               </Link>
             </div>
 
             {/* Desktop / Tablet Search */}
-            <div className="hidden md:flex items-center justify-center flex-[2] max-w-xl lg:max-w-3xl mx-2 lg:mx-4">
+            <div className="hidden md:flex items-center justify-center flex-1 min-w-0 max-w-xl lg:max-w-2xl xl:max-w-3xl mx-1 lg:mx-3">
               {!isLoginPage && (
                 <form
                   onSubmit={handleGlobalSearch}
-                  className="w-full relative flex items-center bg-white border border-slate-200 rounded-full p-1 sm:p-1.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_25px_-4px_rgba(0,0,0,0.12)] focus-within:ring-4 focus-within:ring-primary/10 focus-within:border-primary transition-all duration-300"
+                  className="w-full relative flex items-center bg-white border border-slate-200 rounded-full p-1 lg:p-1.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_25px_-4px_rgba(0,0,0,0.12)] focus-within:ring-4 focus-within:ring-primary/10 focus-within:border-primary transition-all duration-300"
                 >
                   <div className="flex-1 relative flex items-center group min-w-0">
                     <span className="material-icons absolute left-3 sm:left-4 text-slate-400 text-lg sm:text-xl group-focus-within:text-primary transition-colors pointer-events-none">
@@ -185,11 +185,11 @@ const Layout: React.FC<LayoutProps> = ({
                       value={globalSearch}
                       onChange={(e) => setGlobalSearch(e.target.value)}
                       placeholder="What are you looking for?"
-                      className="w-full bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-none focus-visible:outline-none shadow-none text-xs sm:text-sm font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-medium pl-9 sm:pl-12 pr-2 sm:pr-4 py-2 sm:py-2.5 truncate"
+                      className="w-full bg-transparent border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-none focus-visible:outline-none shadow-none text-xs sm:text-sm font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-medium pl-9 sm:pl-11 pr-2 sm:pr-3 py-2 truncate"
                     />
                   </div>
-                  <div className="w-px h-6 bg-slate-200 mx-1 shrink-0"></div>
-                  <div className="max-w-[140px] sm:max-w-[180px] lg:max-w-xs shrink-0">
+                  <div className="w-px h-6 bg-slate-200 mx-1 shrink-0 hidden lg:block"></div>
+                  <div className="hidden lg:block max-w-[160px] xl:max-w-[210px] shrink-0">
                     <LocationAutocomplete
                       value={globalLocation}
                       onChange={(val) => setGlobalLocation(val)}
@@ -207,7 +207,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="bg-primary hover:bg-primary-hover text-white px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 rounded-full transition-all flex items-center justify-center font-black text-[10px] sm:text-[11px] uppercase tracking-widest shadow-sm hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 ml-1 shrink-0"
+                    className="bg-primary hover:bg-primary-hover text-white px-4 lg:px-6 xl:px-7 py-2 lg:py-2.5 rounded-full transition-all flex items-center justify-center font-black text-[10px] sm:text-[11px] uppercase tracking-widest shadow-sm hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 ml-1 shrink-0"
                   >
                     Search
                   </button>
@@ -216,16 +216,16 @@ const Layout: React.FC<LayoutProps> = ({
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-3 lg:gap-6 flex-1 justify-end shrink-0">
+            <div className="hidden md:flex items-center gap-3 lg:gap-5 xl:gap-6 justify-end shrink-0">
               {!isLoginPage && (
                 <Link
                   href="/post-ad"
-                  className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                  className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                 >
-                  <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                  <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                     add_circle_outline
                   </span>
-                  <span className="text-[11px] font-bold mt-1">Post an ad</span>
+                  <span className="text-[11px] font-bold mt-0.5">Post an ad</span>
                 </Link>
               )}
 
@@ -233,21 +233,21 @@ const Layout: React.FC<LayoutProps> = ({
                 <>
                   <Link
                     href="/login?mode=register"
-                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                   >
-                    <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                    <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                       person_add
                     </span>
-                    <span className="text-[11px] font-bold mt-1">Sign up</span>
+                    <span className="text-[11px] font-bold mt-0.5">Sign up</span>
                   </Link>
                   <Link
                     href="/login"
-                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                   >
-                    <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                    <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                       person
                     </span>
-                    <span className="text-[11px] font-bold mt-1">Login</span>
+                    <span className="text-[11px] font-bold mt-0.5">Login</span>
                   </Link>
                 </>
               ) : (
@@ -256,46 +256,46 @@ const Layout: React.FC<LayoutProps> = ({
                     {isAdmin && (
                       <Link
                         href="/dashboard"
-                        className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                        className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                       >
-                        <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                        <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                           admin_panel_settings
                         </span>
-                        <span className="text-[11px] font-bold mt-1">
+                        <span className="text-[11px] font-bold mt-0.5">
                           Admin
                         </span>
                       </Link>
                     )}
                     <Link
                       href="/profile"
-                      className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                      className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                     >
-                      <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                      <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                         account_circle
                       </span>
-                      <span className="text-[11px] font-bold mt-1">
+                      <span className="text-[11px] font-bold mt-0.5">
                         Profile
                       </span>
                     </Link>
                     <Link
                       href="/payment-portal"
-                      className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group"
+                      className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                     >
-                      <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                      <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                         payment
                       </span>
-                      <span className="text-[11px] font-bold mt-1">
+                      <span className="text-[11px] font-bold mt-0.5">
                         Billing
                       </span>
                     </Link>
                     <button
                       onClick={handleLogoutClick}
-                      className="flex flex-col items-center justify-center text-slate-600 hover:text-red-500 transition-colors group"
+                      className="flex flex-col items-center justify-center text-slate-600 hover:text-red-500 transition-colors group whitespace-nowrap cursor-pointer"
                     >
-                      <span className="material-icons text-[26px] group-hover:scale-110 transition-transform">
+                      <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
                         logout
                       </span>
-                      <span className="text-[11px] font-bold mt-1">Logout</span>
+                      <span className="text-[11px] font-bold mt-0.5">Logout</span>
                     </button>
                   </>
                 )
@@ -326,7 +326,7 @@ const Layout: React.FC<LayoutProps> = ({
 
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-2xl py-6 px-4 space-y-4 animate-in slide-in-from-top-4 duration-200">
+          <div className="md:hidden absolute top-full left-0 w-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-white border-b border-slate-100 shadow-2xl py-5 px-4 space-y-4 animate-in slide-in-from-top-4 duration-200">
             {!isLoginPage && (
               <>
                 {/* Mobile Quick Search Form */}
@@ -627,8 +627,8 @@ const Layout: React.FC<LayoutProps> = ({
       <main className="flex-grow">{children}</main>
 
       {!isLoginPage && (
-        <footer className="relative mt-10 md:mt-24 pt-12 md:pt-24 pb-8 md:pb-12 bg-slate-100/60 border-t border-slate-200 overflow-hidden">
-          <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10">
+        <footer className="relative mt-10 md:mt-16 pt-10 md:pt-16 pb-8 md:pb-10 bg-slate-100/60 border-t border-slate-200 overflow-hidden">
+          <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 mb-8 md:mb-12">
               <a
                 href={socialLinks.facebook || "https://www.facebook.com/share/1AUADECy9x/"}

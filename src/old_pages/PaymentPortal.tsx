@@ -46,7 +46,7 @@ const PaymentPortal: React.FC = () => {
   const activePromoCount = paidTransactions.length;
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 py-12 max-w-7xl mx-auto">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 max-w-7xl mx-auto">
       {/* Back to Profile */}
       <div className="mb-8">
         <Link
@@ -111,9 +111,9 @@ const PaymentPortal: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         {/* Transaction Logs */}
-        <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
+        <div className="lg:col-span-8 bg-white p-5 sm:p-8 rounded-3xl sm:rounded-[2rem] border border-slate-200 shadow-sm">
           <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
             <span className="material-icons text-primary">receipt_long</span>
             Transaction History
@@ -170,6 +170,17 @@ const PaymentPortal: React.FC = () => {
                                 Listing #{tx.listing_id}
                               </span>
                             )}
+                          </p>
+                          <p className="text-[10px] font-bold text-slate-400 mt-1 flex items-center gap-1">
+                            <span className="material-icons text-[12px]">
+                              {tx.payment_type === 'paypal_card' ? 'credit_card' : 'account_balance_wallet'}
+                            </span>
+                            <span>
+                              {tx.invoice?.paymentMethod ||
+                                (tx.payment_type === 'paypal_card'
+                                  ? 'Credit / Debit Card (PayPal)'
+                                  : 'PayPal Checkout')}
+                            </span>
                           </p>
                         </div>
                       </td>

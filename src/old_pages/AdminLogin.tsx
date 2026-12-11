@@ -54,19 +54,19 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-slate-900 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center bg-slate-900 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6">
         <div className="text-center">
-          <div className="mb-6 flex justify-center">
-            <img src="/logo.png?v=2" alt="HitAds Admin Logo" className="h-24 object-contain brightness-0 invert drop-shadow-md opacity-90" />
+          <div className="mb-4 flex justify-center">
+            <img src="/logo.png?v=2" alt="HitAds Admin Logo" className="h-14 sm:h-18 object-contain brightness-0 invert drop-shadow-md opacity-90" />
           </div>
-          <h2 className="text-3xl font-black text-white tracking-tight">Admin Portal</h2>
+          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Admin Portal</h2>
           <p className="mt-2 text-sm text-slate-400 font-medium">
             Restricted Access. Authorized personnel only.
           </p>
         </div>
 
-        <div className="bg-slate-800 p-10 rounded-[2.5rem] shadow-2xl shadow-black/60 border border-slate-700 relative overflow-hidden">
+        <div className="bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl shadow-black/60 border border-slate-700 relative overflow-hidden">
           {isLoading && (
             <div className="absolute inset-0 bg-slate-800/80 backdrop-blur-sm z-20 flex items-center justify-center">
               <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>

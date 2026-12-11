@@ -435,15 +435,15 @@ const UserProfile: React.FC = () => {
   const joinDate = user.join_date ? new Date(user.join_date).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A';
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 lg:py-12">
+    <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
       {/* Profile Header Card */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden mb-8">
+      <div className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden mb-8">
         {/* Banner */}
-        <div className="h-32 bg-gradient-to-r from-primary/80 to-primary-light relative">
+        <div className="h-24 sm:h-32 bg-gradient-to-r from-primary/80 to-primary-light relative">
           <div className="absolute inset-0 opacity-20" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
         </div>
 
-        <div className="px-8 pb-8">
+        <div className="px-4 sm:px-8 pb-6 sm:pb-8">
           {/* Avatar with upload */}
           <input
             ref={fileInputRef}
@@ -452,10 +452,10 @@ const UserProfile: React.FC = () => {
             className="hidden"
             onChange={handleAvatarUpload}
           />
-          <div className="-mt-12 mb-4 flex justify-between items-end">
+          <div className="-mt-10 sm:-mt-12 mb-4 flex justify-between items-end">
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="w-24 h-24 rounded-[1.5rem] bg-primary flex items-center justify-center text-white text-3xl font-black border-4 border-white shadow-xl relative group cursor-pointer overflow-hidden"
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-[1.5rem] bg-primary flex items-center justify-center text-white text-2xl sm:text-3xl font-black border-4 border-white shadow-xl relative group cursor-pointer overflow-hidden"
             >
               {user.avatar ? (
                 <img src={user.avatar.startsWith('/uploads') ? `/api${user.avatar}` : user.avatar} alt="Avatar" className="w-full h-full object-cover" />

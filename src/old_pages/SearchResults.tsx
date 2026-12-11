@@ -253,19 +253,21 @@ const SearchResults: React.FC = () => {
   return (
     <div className="w-full bg-slate-50 min-h-screen">
       {selectedCategory === 'Vehicles' && (
-        <div className="w-full bg-slate-900 relative flex flex-col items-center justify-center pt-24 pb-48 mb-20 overflow-visible">
-          <div className="absolute inset-0 opacity-40 z-0">
-            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1280&q=70" alt="Find cars for sale on HitAds.ca" loading="lazy" className="w-full h-full object-cover" />
-          </div>
-          
-          <div className="relative z-10 text-center text-white mb-8 px-4">
-            <h1 className="text-4xl md:text-5xl font-black mb-3 drop-shadow-lg">Find Cars for Sale</h1>
-            <p className="text-lg md:text-xl font-medium drop-shadow-md">Search thousands of ads on the local motors marketplace</p>
+        <div className="w-full mb-8 sm:mb-10">
+          <div className="w-full bg-slate-900 relative flex flex-col items-center justify-center pt-14 sm:pt-20 pb-20 sm:pb-28 overflow-hidden">
+            <div className="absolute inset-0 opacity-40 z-0">
+              <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1280&q=70" alt="Find cars for sale on HitAds.ca" loading="lazy" className="w-full h-full object-cover" />
+            </div>
+            
+            <div className="relative z-10 text-center text-white px-4">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-2 sm:mb-3 drop-shadow-lg">Find Cars for Sale</h1>
+              <p className="text-sm sm:text-lg md:text-xl font-medium drop-shadow-md">Search thousands of ads on the local motors marketplace</p>
+            </div>
           </div>
 
-          {/* Floating Filter Card */}
-          <div className="absolute -bottom-24 w-full max-w-5xl z-20 px-4">
-            <div className="bg-white rounded-xl shadow-2xl p-6 border border-slate-100">
+          {/* Overlapping Filter Card (in normal flow so it never clips or overlaps listings on mobile/laptop) */}
+          <div className="relative -mt-12 sm:-mt-16 w-full max-w-5xl mx-auto z-20 px-4">
+            <div className="bg-white rounded-xl shadow-2xl p-4 sm:p-6 border border-slate-100">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                 <div>
                   <label className="block text-[11px] uppercase tracking-widest font-black text-slate-400 mb-2">Make</label>
@@ -339,7 +341,7 @@ const SearchResults: React.FC = () => {
         </div>
       )}
 
-      <div className={`w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 ${selectedCategory === 'Vehicles' ? 'pt-24 pb-8' : 'py-8'}`}>
+      <div className={`w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 ${selectedCategory === 'Vehicles' ? 'pt-2 pb-8' : 'py-6 sm:py-8'}`}>
 
       {/* Mobile Filter Overlay */}
       {showMobileFilters && (
