@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
+import { requireAdmin } from '@/lib/adminAuth';
 
 // POST - Approve or reject a listing at a specific stage
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { approval_id, listing_id, action, review_note, reviewed_by } = body;

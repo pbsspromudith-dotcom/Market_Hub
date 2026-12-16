@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/adminAuth';
 
 // GET - List all approval stages
 export async function GET() {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const { data, error } = await supabase
       .from('approval_stages')
@@ -20,6 +24,9 @@ export async function GET() {
 
 // POST - Create or update an approval stage
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { id, stage_name, description, stage_order, is_active } = body;
