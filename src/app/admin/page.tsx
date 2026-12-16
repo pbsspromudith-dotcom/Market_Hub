@@ -1,5 +1,5 @@
-import AdminDashboard from '@/old_pages/AdminDashboard';
+import { notFound } from 'next/navigation';
 
 export default function Page() {
-  return <AdminDashboard />;
+  notFound();
 }

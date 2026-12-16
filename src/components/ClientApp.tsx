@@ -58,6 +58,7 @@ export default function ClientApp({ children }: { children: React.ReactNode }) {
       setIsLoggedIn(false);
       setIsAdmin(false);
       window.dispatchEvent(new Event('auth_updated'));
+      fetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {});
     }
   };
 

@@ -8,36 +8,46 @@ interface AdminRouteProps {
   children: React.ReactNode;
 }
 
+const checkLocalAdmin = () => {
+  if (typeof window === 'undefined') return false;
+  try {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) return false;
+    const user = JSON.parse(userStr);
+    const userRole = user.role ? String(user.role).trim().toLowerCase() : '';
+    return !!user.isAdmin || userRole === 'admin' || userRole === 'seo';
+  } catch {
+    return false;
+  }
+};
+
 const AdminRoute: React.FC<AdminRouteProps> = ({ isAdmin, children }) => {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const [authorized, setAuthorized] = useState(isAdmin);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const localIsAdmin = (() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const userStr = localStorage.getItem('user');
-      if (!userStr) return false;
-      const user = JSON.parse(userStr);
-      const userRole = user.role ? String(user.role).trim().toLowerCase() : '';
-      return !!user.isAdmin || userRole === 'admin' || userRole === 'seo';
-    } catch {
-      return false;
+    const hasAccess = isAdmin || checkLocalAdmin();
+    setAuthorized(hasAccess);
+    if (!hasAccess) {
+      router.replace('/login');
     }
-  })();
 
-  useEffect(() => {
-    if (mounted && !isAdmin && !localIsAdmin) {
-      router.push('/admin-login');
-    }
-  }, [mounted, isAdmin, localIsAdmin, router]);
+    const handleAuthChange = () => {
+      if (!checkLocalAdmin()) {
+        setAuthorized(false);
+        router.replace('/login');
+      }
+    };
 
-  if (!mounted) return null;
+    window.addEventListener('storage', handleAuthChange);
+    window.addEventListener('auth_updated', handleAuthChange);
+    return () => {
+      window.removeEventListener('storage', handleAuthChange);
+      window.removeEventListener('auth_updated', handleAuthChange);
+    };
+  }, [isAdmin, router]);
 
-  if (!isAdmin && !localIsAdmin) {
+  if (!authorized) {
     return null;
   }
 
