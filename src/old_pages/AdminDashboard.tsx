@@ -8,7 +8,12 @@ import { formatPrice } from '../constants';
 import { useUI } from '../components/UIProvider';
 import PromotionsAdmin from '@/components/admin/PromotionsAdmin';
 
-const AdminDashboard: React.FC = () => {
+interface AdminDashboardProps {
+  initialRole?: string;
+  initialName?: string;
+}
+
+const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialRole, initialName }) => {
   const [adminStats, setAdminStats] = useState<any>(null);
   const [listings, setListings] = useState<any[]>([]);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
@@ -338,9 +343,9 @@ const AdminDashboard: React.FC = () => {
   };
 
 
-  // Read user role from localStorage to filter tabs
-  const [userRole, setUserRole] = useState('admin');
-  const [userName, setUserName] = useState('Admin');
+  // Prefer server-verified role/name; fall back to localStorage only when unset
+  const [userRole, setUserRole] = useState(initialRole ? initialRole.trim().toLowerCase() : 'seo');
+  const [userName, setUserName] = useState(initialName || 'Admin');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -349,11 +354,11 @@ const AdminDashboard: React.FC = () => {
       const userStr = localStorage.getItem('user');
       if (userStr) {
         const user = JSON.parse(userStr);
-        if (user.role) setUserRole(String(user.role).trim().toLowerCase());
-        if (user.name) setUserName(user.name);
+        if (!initialRole && user.role) setUserRole(String(user.role).trim().toLowerCase());
+        if (!initialName && user.name) setUserName(user.name);
       }
     } catch {}
-  }, []);
+  }, [initialRole, initialName]);
 
   const allTabs = [
     { id: 'overview', label: 'Overview', icon: 'dashboard' },
