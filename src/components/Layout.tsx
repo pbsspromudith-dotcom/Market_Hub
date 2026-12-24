@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { CURRENT_USER } from "../constants";
 import LocationAutocomplete from "./LocationAutocomplete";
 
@@ -21,10 +21,9 @@ const Layout: React.FC<LayoutProps> = ({
   onLogout,
 }) => {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const location = {
     pathname,
-    search: searchParams ? "?" + searchParams.toString() : "",
+    search: "",
     state: null,
   };
   const navigate = useRouter();
@@ -109,11 +108,12 @@ const Layout: React.FC<LayoutProps> = ({
   }, []);
 
   useEffect(() => {
-    if (pathname === "/search") {
-      setGlobalSearch(searchParams?.get("q") || "");
-      setGlobalLocation(searchParams?.get("loc") || "");
+    if (pathname === "/search" && typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      setGlobalSearch(sp.get("q") || "");
+      setGlobalLocation(sp.get("loc") || "");
     }
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   const CATEGORIES = categoriesTree.map((cat) => cat.CategoryName);
   const hoveredCategoryObj = categoriesTree.find(

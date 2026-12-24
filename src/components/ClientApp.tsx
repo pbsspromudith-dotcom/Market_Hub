@@ -63,13 +63,13 @@ export default function ClientApp({ children }: { children: React.ReactNode }) {
 
   return (
     <UIProvider>
-      <React.Suspense fallback={<div className="h-full flex items-center justify-center">Loading...</div>}>
-        <LocationPrompt />
-        <ChatBot />
-        <Layout isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={handleLogout}>
+      <LocationPrompt />
+      <ChatBot />
+      <Layout isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={handleLogout}>
+        <React.Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center text-sm font-bold text-slate-400">Loading...</div>}>
           {children}
-        </Layout>
-      </React.Suspense>
+        </React.Suspense>
+      </Layout>
     </UIProvider>
   );
 }

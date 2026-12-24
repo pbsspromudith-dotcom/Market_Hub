@@ -1,11 +1,54 @@
+# HitAds.ca - SEO Robots.txt
+
 User-agent: *
 Allow: /
 
-# Block admin and user account configuration directories
-Disallow: /dashboard/
+# Admin & Dashboard
+Disallow: /admin$
 Disallow: /admin/
+Disallow: /dashboard$
+Disallow: /dashboard/
+
+# User Account Management
+Disallow: /profile$
 Disallow: /profile/
+Disallow: /account/
+Disallow: /settings/
+Disallow: /my-account/
+
+# Private Messages & Notifications
+Disallow: /messages/
+Disallow: /inbox/
+Disallow: /notifications/
+Disallow: /chat/
+
+# Advertisement Management
+Disallow: /my-ads/
+Disallow: /edit-ad/
+Disallow: /delete-ad/
+Disallow: /drafts/
+Disallow: /preview-ad/
+
+# Saved Items
+Disallow: /favorites/
+Disallow: /favourites/
+Disallow: /wishlist/
+Disallow: /saved-searches/
+
+# Payment & Transactions
+Disallow: /checkout/
+Disallow: /payment/
+Disallow: /transactions/
+Disallow: /billing/
+
+# Private API Endpoints
 Disallow: /api/admin/
 Disallow: /api/auth/
+Disallow: /api/private/
 
+# Temporary Directories
+Disallow: /temp/
+Disallow: /tmp/
+
+# XML Sitemap
 Sitemap: https://hitads.ca/sitemap.xml
