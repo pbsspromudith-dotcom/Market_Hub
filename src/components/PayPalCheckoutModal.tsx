@@ -38,8 +38,6 @@ interface PayPalCheckoutModalProps {
   onCancel: () => void;
 }
 
-type CheckoutMode = 'card' | 'all';
-
 type ApproveOutcome = {
   ok: boolean;
   recoverable?: boolean;
@@ -111,13 +109,13 @@ const CardFieldsSubmitButton: React.FC<CardFieldsSubmitProps> = ({
       {isSubmitting ? (
         <>
           <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-          <span>Processing via PayPal...</span>
+          <span>Processing Card via PayPal...</span>
         </>
       ) : (
         <>
           <span className="material-icons text-base">lock</span>
           <span>
-            Pay ${amount.toFixed(2)} {currency}
+            Pay ${amount.toFixed(2)} {currency} by Card
           </span>
         </>
       )}
@@ -126,7 +124,6 @@ const CardFieldsSubmitButton: React.FC<CardFieldsSubmitProps> = ({
 };
 
 interface InnerCheckoutProps {
-  mode: CheckoutMode;
   amount: number;
   currency: string;
   disabled: boolean;
@@ -140,7 +137,6 @@ interface InnerCheckoutProps {
 }
 
 const PayPalCheckoutInner: React.FC<InnerCheckoutProps> = ({
-  mode,
   amount,
   currency,
   disabled,
@@ -155,9 +151,11 @@ const PayPalCheckoutInner: React.FC<InnerCheckoutProps> = ({
   const [{ isPending, isResolved, isRejected }] = usePayPalScriptReducer();
   const [isCardFieldsEligible, setIsCardFieldsEligible] = useState<boolean>(false);
 
-  // Automatically detect whether the PayPal Business account is enabled for Advanced Credit
-  // and Debit Card Fields (ACDC). When enabled, inline PayPal-hosted card inputs render;
-  // otherwise seamlessly fall back to PayPal's live Debit or Credit Card (FUNDING.CARD) button.
+  // Detect whether the connected PayPal Business account supports Advanced Credit & Debit
+  // Card Fields (ACDC).
+  // - If enabled: render BOTH the PayPal Wallet button AND inline PayPal-hosted Card Fields together.
+  // - Otherwise: render PayPal's Smart Payment Buttons stack, which shows BOTH the PayPal button
+  //   AND PayPal's Debit or Credit Card button (expanding PayPal's inline card form) together.
   useEffect(() => {
     if (!isResolved || typeof window === 'undefined') return;
     try {
@@ -179,25 +177,26 @@ const PayPalCheckoutInner: React.FC<InnerCheckoutProps> = ({
     }
   }, [isResolved]);
 
-  const fundingSource = mode === 'card' ? FUNDING.CARD : undefined;
+  const paypalOnlyStyle = useMemo(
+    () => ({
+      layout: 'vertical' as const,
+      color: 'gold' as const,
+      shape: 'rect' as const,
+      label: 'paypal' as const,
+      height: 46,
+    }),
+    []
+  );
 
-  const buttonStyle = useMemo(
-    () =>
-      mode === 'card'
-        ? {
-            layout: 'vertical' as const,
-            color: 'black' as const,
-            shape: 'rect' as const,
-            height: 46,
-          }
-        : {
-            layout: 'vertical' as const,
-            color: 'gold' as const,
-            shape: 'rect' as const,
-            label: 'paypal' as const,
-            height: 46,
-          },
-    [mode]
+  const smartStackStyle = useMemo(
+    () => ({
+      layout: 'vertical' as const,
+      color: 'gold' as const,
+      shape: 'rect' as const,
+      label: 'paypal' as const,
+      height: 46,
+    }),
+    []
   );
 
   if (isRejected) {
@@ -226,99 +225,148 @@ const PayPalCheckoutInner: React.FC<InnerCheckoutProps> = ({
     );
   }
 
-  // Inline PCI-compliant PayPal Card Fields (Advanced Credit & Debit Cards / ACDC)
-  if (mode === 'card' && isCardFieldsEligible) {
+  // Case A: Live/Sandbox PayPal account with ACDC enabled ->
+  // Show PayPal button + inline PayPal Card Fields simultaneously.
+  if (isCardFieldsEligible) {
     return (
-      <PayPalCardFieldsProvider
-        style={CARD_FIELDS_STYLE}
-        createOrder={async () => {
-          try {
-            return await createOrder('card');
-          } catch (err) {
-            setIsCardSubmitting(false);
-            throw err;
-          }
-        }}
-        onApprove={async (data) => {
-          setIsCardSubmitting(false);
-          await onApprove(data.orderID);
-        }}
-        onError={(err) => {
-          setIsCardSubmitting(false);
-          onPayPalError(err);
-        }}
-      >
-        <div className="space-y-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Cardholder Name
-            </label>
-            <PayPalNameField placeholder="Name on card" />
+      <div className="space-y-5">
+        {/* 1. Pay with PayPal */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+              Option 1 • PayPal Account
+            </span>
+            <span className="text-[11px] font-bold text-[#0070BA]">Express Checkout</span>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Card Number
-            </label>
-            <PayPalNumberField placeholder="4500 •••• •••• 1234" />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Expiry (MM/YY)
-              </label>
-              <PayPalExpiryField placeholder="MM/YY" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                CVC / CVV
-              </label>
-              <PayPalCVVField placeholder="123" />
-            </div>
-          </div>
-          <CardFieldsSubmitButton
-            amount={amount}
-            currency={currency}
+          <PayPalButtons
+            fundingSource={FUNDING.PAYPAL}
+            forceReRender={[currency]}
             disabled={disabled}
-            isSubmitting={isCardSubmitting}
-            setIsSubmitting={setIsCardSubmitting}
-            setError={setError}
+            style={paypalOnlyStyle}
+            createOrder={async () => await createOrder('paypal')}
+            onApprove={async (data, actions) => {
+              const outcome = await onApprove(data.orderID);
+              if (!outcome.ok && outcome.recoverable && actions?.restart) {
+                return actions.restart();
+              }
+            }}
+            onCancel={() => onPayPalCancel()}
+            onError={(err) => onPayPalError(err)}
           />
         </div>
-      </PayPalCardFieldsProvider>
+
+        {/* Divider */}
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-slate-200" />
+          <span className="shrink-0 mx-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            Or Pay With Credit / Debit Card
+          </span>
+          <div className="flex-grow border-t border-slate-200" />
+        </div>
+
+        {/* 2. Inline PayPal Advanced Credit & Debit Card Fields */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+              Option 2 • Credit / Debit Card (PayPal)
+            </span>
+            <span className="text-[11px] font-bold text-slate-400">
+              No PayPal account required
+            </span>
+          </div>
+          <PayPalCardFieldsProvider
+            style={CARD_FIELDS_STYLE}
+            createOrder={async () => {
+              try {
+                return await createOrder('card_fields');
+              } catch (err) {
+                setIsCardSubmitting(false);
+                throw err;
+              }
+            }}
+            onApprove={async (data) => {
+              setIsCardSubmitting(false);
+              await onApprove(data.orderID);
+            }}
+            onError={(err) => {
+              setIsCardSubmitting(false);
+              onPayPalError(err);
+            }}
+          >
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Cardholder Name
+                </label>
+                <PayPalNameField placeholder="Name on card" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Card Number
+                </label>
+                <PayPalNumberField placeholder="4500 •••• •••• 1234" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Expiry (MM/YY)
+                  </label>
+                  <PayPalExpiryField placeholder="MM/YY" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    CVC / CVV
+                  </label>
+                  <PayPalCVVField placeholder="123" />
+                </div>
+              </div>
+              <CardFieldsSubmitButton
+                amount={amount}
+                currency={currency}
+                disabled={disabled}
+                isSubmitting={isCardSubmitting}
+                setIsSubmitting={setIsCardSubmitting}
+                setError={setError}
+              />
+            </div>
+          </PayPalCardFieldsProvider>
+        </div>
+      </div>
     );
   }
 
+  // Case B: Standard PayPal Business Checkout ->
+  // Renders PayPal Smart Payment Buttons stack with BOTH:
+  //   1. PayPal (Gold button — PayPal Wallet)
+  //   2. Debit or Credit Card (Black button — PayPal hosted inline card form for Visa/Mastercard/Amex/Discover)
   return (
-    <div className="relative min-h-[120px]">
-      <PayPalButtons
-        key={mode}
-        fundingSource={fundingSource}
-        forceReRender={[mode, currency]}
-        disabled={disabled}
-        style={buttonStyle}
-        createOrder={async (data) => {
-          return await createOrder(data?.paymentSource);
-        }}
-        onApprove={async (data, actions) => {
-          const outcome = await onApprove(data.orderID);
-          if (!outcome.ok && outcome.recoverable && actions?.restart) {
-            return actions.restart();
-          }
-        }}
-        onCancel={() => {
-          onPayPalCancel();
-        }}
-        onError={(err) => {
-          onPayPalError(err);
-        }}
-      >
-        {mode === 'card' && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3.5 rounded-2xl text-xs font-medium leading-relaxed">
-            Direct card checkout is temporarily unavailable in this browser session. Please switch to the{' '}
-            <strong>PayPal Account</strong> tab above to pay with your Visa or Mastercard via PayPal.
-          </div>
-        )}
-      </PayPalButtons>
+    <div className="space-y-3">
+      <div className="relative min-h-[120px]">
+        <PayPalButtons
+          forceReRender={[currency]}
+          disabled={disabled}
+          style={smartStackStyle}
+          createOrder={async (data) => {
+            return await createOrder(data?.paymentSource || 'paypal');
+          }}
+          onApprove={async (data, actions) => {
+            const outcome = await onApprove(data.orderID);
+            if (!outcome.ok && outcome.recoverable && actions?.restart) {
+              return actions.restart();
+            }
+          }}
+          onCancel={() => {
+            onPayPalCancel();
+          }}
+          onError={(err) => {
+            onPayPalError(err);
+          }}
+        />
+      </div>
+      <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+        Choose <strong className="text-slate-700">PayPal</strong> to pay with your PayPal account, or{' '}
+        <strong className="text-slate-700">Debit or Credit Card</strong> to enter your Visa, Mastercard, Amex, or Discover card directly via PayPal.
+      </p>
     </div>
   );
 };
@@ -337,19 +385,14 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
   onSuccess,
   onCancel,
 }) => {
-  const [clientId, setClientId] = useState<string>(
-    (process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || '').trim()
-  );
+  const [clientId, setClientId] = useState<string>('');
   const [sdkEnvironment, setSdkEnvironment] = useState<'production' | 'sandbox'>(
     normalizeSdkEnvironment(process.env.NEXT_PUBLIC_PAYPAL_ENVIRONMENT)
   );
   const [currency, setCurrency] = useState<string>(
     (process.env.NEXT_PUBLIC_PAYPAL_CURRENCY || 'CAD').trim().toUpperCase()
   );
-  const [isLoadingConfig, setIsLoadingConfig] = useState<boolean>(
-    !(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || '').trim()
-  );
-  const [paymentMode, setPaymentMode] = useState<CheckoutMode>('card');
+  const [isLoadingConfig, setIsLoadingConfig] = useState<boolean>(true);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isCardSubmitting, setIsCardSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -369,33 +412,37 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
     setDisplayTax(tax);
   }, [amount, subtotal, tax]);
 
-  // Clear stale error messages when switching between Card and PayPal tabs
+  // Always load runtime PayPal configuration from the server so live/sandbox environment and
+  // Client ID stay 100% in sync with server environment variables (e.g. Hostinger / Vercel).
   useEffect(() => {
-    setError(null);
-  }, [paymentMode]);
-
-  // Runtime fallback in case NEXT_PUBLIC_PAYPAL_* env vars were set on the server without rebuild
-  useEffect(() => {
-    if (clientId) {
-      setIsLoadingConfig(false);
-      return;
-    }
-
     let isMounted = true;
-    fetch('/api/payments/config')
+    const fallbackClientId = (process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || '').trim();
+    const fallbackEnv = normalizeSdkEnvironment(process.env.NEXT_PUBLIC_PAYPAL_ENVIRONMENT);
+    const fallbackCurrency = (process.env.NEXT_PUBLIC_PAYPAL_CURRENCY || 'CAD').trim().toUpperCase();
+
+    fetch('/api/payments/config', { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return;
         if (data.success && data.clientId) {
-          setClientId(data.clientId);
-          if (data.environment) setSdkEnvironment(normalizeSdkEnvironment(data.environment));
-          if (data.currency) setCurrency(String(data.currency).toUpperCase());
+          setClientId(String(data.clientId).trim());
+          setSdkEnvironment(normalizeSdkEnvironment(data.environment));
+          setCurrency(String(data.currency || fallbackCurrency).trim().toUpperCase());
+        } else if (fallbackClientId) {
+          setClientId(fallbackClientId);
+          setSdkEnvironment(fallbackEnv);
+          setCurrency(fallbackCurrency);
         } else {
           setError('PayPal payment gateway is not configured. Please contact support.');
         }
       })
       .catch(() => {
-        if (isMounted) {
+        if (!isMounted) return;
+        if (fallbackClientId) {
+          setClientId(fallbackClientId);
+          setSdkEnvironment(fallbackEnv);
+          setCurrency(fallbackCurrency);
+        } else {
           setError('Unable to reach payment configuration service. Please try again.');
         }
       })
@@ -406,7 +453,7 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [clientId]);
+  }, []);
 
   // Suppress harmless PayPal zoid teardown rejections when closing the modal or popup
   useEffect(() => {
@@ -428,7 +475,8 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
     };
   }, []);
 
-  // Load both `buttons` and `card-fields` and keep `card` enabled (Visa/Mastercard/Amex/Discover)
+  // Load both `buttons` and `card-fields` with `card` funding explicitly enabled
+  // so both PayPal Wallet and Credit/Debit Card payments are available immediately.
   const scriptOptions = useMemo(
     () => ({
       clientId,
@@ -436,7 +484,7 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
       currency,
       intent: 'capture',
       components: 'buttons,card-fields',
-      enableFunding: 'card,applepay,paylater',
+      enableFunding: 'card',
       locale: 'en_CA',
     }),
     [clientId, sdkEnvironment, currency]
@@ -449,7 +497,7 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...payloadRef.current,
-        payment_source: paymentSource || (paymentMode === 'card' ? 'card' : 'paypal'),
+        payment_source: paymentSource || 'paypal',
       }),
     });
 
@@ -539,17 +587,17 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
       : Math.round((displayAmount - computedSubtotal) * 100) / 100;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] shadow-2xl border border-slate-100/80 overflow-hidden flex flex-col my-auto animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92dvh] shadow-2xl border border-slate-100/80 overflow-hidden flex flex-col my-auto animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="px-6 sm:px-8 pt-6 sm:pt-7 pb-4 flex justify-between items-center border-b border-slate-100 shrink-0">
+        <div className="px-5 sm:px-7 pt-5 sm:pt-6 pb-3.5 flex justify-between items-center border-b border-slate-100 shrink-0">
           <div>
             <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
               <span className="material-icons text-primary">shield</span>
               Secure Payment Gateway
             </h3>
             <p className="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">
-              Powered by PayPal • Visa, Mastercard, Amex &amp; PayPal
+              PayPal &amp; Credit / Debit Cards • Powered by PayPal
             </p>
           </div>
           <button
@@ -586,7 +634,7 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
           </div>
         </div>
 
-        {/* Scrollable Content Area (accommodates PayPal Card Fields & expanded Debit/Credit Card form) */}
+        {/* Scrollable Content Area (accommodates PayPal Buttons, expanded Debit/Credit Card form, or ACDC Card Fields) */}
         <div className="p-6 sm:p-8 flex-1 overflow-y-auto relative">
           {/* Capturing Overlay */}
           {isCapturing && (
@@ -610,7 +658,7 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
             </div>
           )}
 
-          {/* PayPal & Debit/Credit Card Selector + Buttons/CardFields */}
+          {/* PayPal & Debit/Credit Card Checkout */}
           {isLoadingConfig ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-3" />
@@ -618,80 +666,45 @@ const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
             </div>
           ) : clientId ? (
             <div className="space-y-4">
-              {/* Payment Method Tabs */}
-              <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
-                <button
-                  type="button"
-                  disabled={isCapturing || isCardSubmitting}
-                  onClick={() => setPaymentMode('card')}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    paymentMode === 'card'
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="material-icons text-sm">credit_card</span>
-                  <span>Credit / Debit Card</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={isCapturing || isCardSubmitting}
-                  onClick={() => setPaymentMode('all')}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    paymentMode === 'all'
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="font-black text-[#0079C1]">P</span>
-                  <span>PayPal Account</span>
-                </button>
+              {/* Accepted Methods Banner */}
+              <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md border bg-[#FFC439]/25 text-[#003087] border-[#FFC439]">
+                      PayPal
+                    </span>
+                    {['VISA', 'Mastercard', 'AMEX', 'Discover'].map((brand) => (
+                      <span
+                        key={brand}
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
+                          brand === 'VISA'
+                            ? 'bg-blue-50 text-[#1A1F71] border-blue-200'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {brand}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-500">
+                    PayPal &amp; Card Payments
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 font-medium">
+                  Pay{' '}
+                  <strong className="text-slate-900">
+                    ${displayAmount.toFixed(2)} {currency}
+                  </strong>{' '}
+                  using your <strong className="text-slate-800">PayPal account</strong> or any{' '}
+                  <strong className="text-slate-800">Credit / Debit Card</strong> processed securely by PayPal.
+                </p>
               </div>
 
-              {paymentMode === 'card' ? (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {['VISA', 'Mastercard', 'AMEX', 'Discover'].map((brand) => (
-                        <span
-                          key={brand}
-                          className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
-                            brand === 'VISA'
-                              ? 'bg-blue-50 text-[#1A1F71] border-blue-200'
-                              : 'bg-slate-50 text-slate-600 border-slate-200'
-                          }`}
-                        >
-                          {brand}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-400">
-                      No PayPal account required
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Complete your card payment of{' '}
-                    <strong className="text-slate-800">
-                      ${displayAmount.toFixed(2)} {currency}
-                    </strong>{' '}
-                    securely through PayPal.
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500 font-medium text-center">
-                  Authorize your{' '}
-                  <strong className="text-slate-700">PayPal</strong> or{' '}
-                  <strong className="text-slate-700">Debit / Credit Card</strong> payment of{' '}
-                  <strong className="text-slate-800">
-                    ${displayAmount.toFixed(2)} {currency}
-                  </strong>
-                  .
-                </p>
-              )}
-
-              <PayPalScriptProvider options={scriptOptions}>
+              <PayPalScriptProvider
+                key={`${clientId}-${sdkEnvironment}-${currency}`}
+                options={scriptOptions}
+              >
                 <PayPalCheckoutInner
-                  mode={paymentMode}
                   amount={displayAmount}
                   currency={currency}
                   disabled={isCapturing || isCardSubmitting}

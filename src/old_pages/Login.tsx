@@ -374,21 +374,21 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   // Verify-pending screen
   if (authMode === "verify-pending") {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
+      <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center bg-slate-50 py-6 sm:py-8 px-4 sm:px-6">
+        <div className="max-w-md w-full space-y-5 sm:space-y-6">
           <div className="text-center">
-            <div className="mb-6 flex justify-center">
+            <div className="mb-3 flex justify-center">
               <Link href="/" className="inline-block outline-none focus:outline-none select-none">
                 <img
                   src="/logo.png?v=2"
                   alt="HitAds Logo"
-                  className="h-24 object-contain transition-transform hover:scale-105 select-none"
+                  className="h-14 sm:h-16 object-contain transition-transform hover:scale-105 select-none"
                 />
               </Link>
             </div>
           </div>
 
-          <div className="bg-white p-10 rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 text-center">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 text-center">
             <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
               <span
                 className="material-icons text-green-500"
@@ -472,22 +472,22 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center bg-slate-50 py-6 sm:py-8 px-4 sm:px-6">
+      <div className="max-w-md w-full space-y-5 sm:space-y-6">
         <div className="text-center">
-          <div className="mb-6 flex justify-center">
+          <div className="mb-3 flex justify-center">
             <Link href="/" className="inline-block outline-none focus:outline-none select-none">
               <img
                 src="/logo.png?v=2"
                 alt="HitAds Logo"
-                className="h-24 object-contain transition-transform hover:scale-105 select-none"
+                className="h-14 sm:h-16 object-contain transition-transform hover:scale-105 select-none"
               />
             </Link>
           </div>
-          <h2 className="text-3xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             {title}
           </h2>
-          <p className="mt-2 text-sm text-slate-500 font-medium">
+          <p className="mt-1.5 text-sm text-slate-500 font-medium">
             {subtitleText}{" "}
             <button
               type="button"
@@ -504,14 +504,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           </p>
         </div>
 
-        <div className="bg-white p-10 rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 relative overflow-hidden">
+        <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 relative overflow-hidden">
           {isLoading && (
             <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-20 flex items-center justify-center">
               <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
             </div>
           )}
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
+          <form className="space-y-5" onSubmit={handleSubmit}>
             {pendingDestination !== "/" && (authMode === "login" || authMode === "register") && (
               <div className="bg-blue-50 border border-blue-100 text-blue-700 px-4 py-3 rounded-xl text-xs font-bold flex items-center gap-2">
                 <span className="material-icons text-sm">info</span>
@@ -657,21 +657,23 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             )}
 
             {authMode !== "reset" && (
-              <div className="flex justify-center my-4 overflow-hidden rounded-xl">
-                <ReCAPTCHA
-                  key={isLocalhost ? "localhost" : "prod"}
-                  ref={recaptchaRef}
-                  sitekey={recaptchaSiteKey}
-                  onChange={(token) => setCaptchaToken(token)}
-                  onExpired={() => setCaptchaToken(null)}
-                />
+              <div className="flex justify-center my-3 overflow-visible">
+                <div className="recaptcha-responsive">
+                  <ReCAPTCHA
+                    key={isLocalhost ? "localhost" : "prod"}
+                    ref={recaptchaRef}
+                    sitekey={recaptchaSiteKey}
+                    onChange={(token) => setCaptchaToken(token)}
+                    onExpired={() => setCaptchaToken(null)}
+                  />
+                </div>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isLoading || socialLoading !== null}
-              className="w-full bg-secondary hover:bg-secondary-hover text-white font-black py-5 rounded-2xl transition-all shadow-xl shadow-secondary/25 flex items-center justify-center gap-2 group disabled:opacity-50"
+              className="w-full bg-secondary hover:bg-secondary-hover text-white font-black py-3.5 sm:py-4 rounded-2xl transition-all shadow-xl shadow-secondary/25 flex items-center justify-center gap-2 group disabled:opacity-50"
             >
               {submitText}
               <span className="material-icons text-xl group-hover:translate-x-1 transition-transform">

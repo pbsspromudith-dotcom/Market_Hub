@@ -188,12 +188,12 @@ export const ChatBot: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[200]">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[200]">
       {/* Chat Window */}
       {isOpen && (
         <div 
-          className="absolute bottom-20 right-0 w-[92vw] sm:w-[400px] max-w-[420px] bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-fade-in-up origin-bottom-right transition-all" 
-          style={{ height: '560px', maxHeight: '80vh' }}
+          className="absolute bottom-18 sm:bottom-20 right-0 w-[calc(100vw-2rem)] sm:w-[390px] max-w-[400px] bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-fade-in-up origin-bottom-right transition-all" 
+          style={{ height: 'min(540px, calc(100dvh - 7rem))' }}
         >
           {/* Header */}
           <div className="bg-gradient-to-r from-[#1774F5] via-[#1056c7] to-[#3b2885] p-4 text-white flex items-center justify-between shadow-md relative">

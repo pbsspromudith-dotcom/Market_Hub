@@ -3,8 +3,10 @@ import {
   Environment,
   OrdersController,
   CheckoutPaymentIntent,
+  OrderApplicationContextLandingPage,
   OrderApplicationContextShippingPreference,
   OrderApplicationContextUserAction,
+  OrdersCardVerificationMethod,
 } from '@paypal/paypal-server-sdk';
 
 export class PayPalApiError extends Error {
@@ -154,12 +156,14 @@ export interface CreateHitAdsOrderParams {
   referenceId: string;
   description?: string;
   customId?: string;
+  paymentSource?: string;
 }
 
 /**
- * Creates an unbound PayPal Checkout order in CREATED status compatible with
- * PayPal Wallet, PayPal Debit/Credit Card buttons (Visa/Mastercard/Amex/Discover),
- * and PayPal Advanced Credit & Debit Card Fields (ACDC).
+ * Creates a PayPal Checkout order in CREATED status compatible with:
+ * 1. PayPal Wallet (PayPal button)
+ * 2. PayPal Standard Debit/Credit Card button (FUNDING.CARD — Visa/Mastercard/Amex/Discover)
+ * 3. PayPal Advanced Credit & Debit Card Fields (ACDC — inline hosted fields with 3DS)
  */
 export async function createPayPalOrder(
   params: CreateHitAdsOrderParams
@@ -172,35 +176,55 @@ export async function createPayPalOrder(
   }
 
   const currency = (params.currency || getPayPalCurrency()).toUpperCase();
+  const normalizedSource = String(params.paymentSource || '').trim().toLowerCase();
+  const isAdvancedCardFields = normalizedSource === 'card_fields';
+  const isCardSource = normalizedSource === 'card' || isAdvancedCardFields;
   const client = getPayPalClient();
   const ordersController = new OrdersController(client);
 
   try {
-    // IMPORTANT: Do NOT set `paymentSource: { paypal: ... }` here.
-    // Leaving paymentSource unbound keeps the order in CREATED status so PayPal JS SDK
-    // can dynamically attach either Debit/Credit Cards (Visa/Mastercard/Amex) or PayPal Wallet.
-    const { result } = await ordersController.createOrder({
-      body: {
-        intent: CheckoutPaymentIntent.Capture,
-        purchaseUnits: [
-          {
-            referenceId: params.referenceId.slice(0, 256),
-            description: (params.description || 'HitAds.ca Ad Promotion').slice(0, 127),
-            customId: params.customId ? params.customId.slice(0, 127) : undefined,
-            softDescriptor: 'HITADS.CA',
-            amount: {
-              currencyCode: currency,
-              value: numericAmount.toFixed(2),
+    // Keep `paymentSource` unbound for Smart Payment Buttons (PayPal + Debit/Credit Card button)
+    // so PayPal JS SDK can attach either PayPal Wallet or Card dynamically.
+    // For Advanced Card Fields (ACDC), attach 3DS verification (SCA_WHEN_REQUIRED).
+    const orderBody: any = {
+      intent: CheckoutPaymentIntent.Capture,
+      purchaseUnits: [
+        {
+          referenceId: params.referenceId.slice(0, 256),
+          description: (params.description || 'HitAds.ca Ad Promotion').slice(0, 127),
+          customId: params.customId ? params.customId.slice(0, 127) : undefined,
+          softDescriptor: 'HITADS.CA',
+          amount: {
+            currencyCode: currency,
+            value: numericAmount.toFixed(2),
+          },
+        },
+      ],
+      applicationContext: {
+        brandName: 'HitAds.ca',
+        locale: 'en-CA',
+        landingPage: isCardSource
+          ? OrderApplicationContextLandingPage.Billing
+          : OrderApplicationContextLandingPage.NoPreference,
+        shippingPreference: OrderApplicationContextShippingPreference.NoShipping,
+        userAction: OrderApplicationContextUserAction.PayNow,
+      },
+    };
+
+    if (isAdvancedCardFields) {
+      orderBody.paymentSource = {
+        card: {
+          attributes: {
+            verification: {
+              method: OrdersCardVerificationMethod.ScaWhenRequired,
             },
           },
-        ],
-        applicationContext: {
-          brandName: 'HitAds.ca',
-          locale: 'en-CA',
-          shippingPreference: OrderApplicationContextShippingPreference.NoShipping,
-          userAction: OrderApplicationContextUserAction.PayNow,
         },
-      },
+      };
+    }
+
+    const { result } = await ordersController.createOrder({
+      body: orderBody,
     });
 
     if (!result.id) {

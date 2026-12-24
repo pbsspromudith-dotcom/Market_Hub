@@ -2,10 +2,14 @@ import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
 import { getCanonicalUrlForListing } from '@/lib/listingSlugServer';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { listing_id, recipient_email, outreach_type, subject, message_body } = body;

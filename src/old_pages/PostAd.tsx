@@ -1488,7 +1488,7 @@ const PostAd: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 lg:py-10">
+    <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
       {draftRestored && !isEditMode && (
         <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-800 px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
           <div className="flex items-center gap-2">
@@ -1526,7 +1526,7 @@ const PostAd: React.FC = () => {
       </div>
 
       {/* Stepper Progress (4-Step Flow) */}
-      <div className="max-w-3xl mx-auto mb-8 sm:mb-10">
+      <div className="max-w-3xl mx-auto mb-6 sm:mb-8">
         <div className="flex items-center justify-between relative">
           {/* Step 1: Category */}
           <div 
@@ -1534,16 +1534,16 @@ const PostAd: React.FC = () => {
             className={`flex flex-col items-center z-10 ${step > 1 ? "cursor-pointer group" : ""}`}
           >
             <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
                 step >= 1 ? "bg-primary text-white shadow-primary/30" : "bg-slate-100 text-slate-400 border border-slate-200"
               }`}
             >
-              <span className="material-icons text-xl">
+              <span className="material-icons text-base sm:text-xl">
                 {step > 1 ? "check" : "category"}
               </span>
             </div>
             <span
-              className={`text-[11px] font-black mt-2 uppercase tracking-widest transition-colors ${
+              className={`text-[9px] sm:text-[11px] font-black mt-1.5 sm:mt-2 uppercase tracking-wider sm:tracking-widest text-center transition-colors ${
                 step >= 1 ? "text-primary" : "text-slate-400"
               }`}
             >
@@ -1552,7 +1552,7 @@ const PostAd: React.FC = () => {
           </div>
 
           {/* Connector Line 1-2 */}
-          <div className="h-1 flex-1 mx-2 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
+          <div className="h-1 flex-1 mx-1.5 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
             <div 
               className="h-full bg-primary transition-all duration-300 rounded-full"
               style={{ width: step >= 2 ? "100%" : "0%" }}
@@ -1565,16 +1565,16 @@ const PostAd: React.FC = () => {
             className={`flex flex-col items-center z-10 ${step > 2 ? "cursor-pointer group" : ""}`}
           >
             <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
                 step >= 2 ? "bg-primary text-white shadow-primary/30" : "bg-slate-100 text-slate-400 border border-slate-200"
               }`}
             >
-              <span className="material-icons text-xl">
+              <span className="material-icons text-base sm:text-xl">
                 {step > 2 ? "check" : "edit_note"}
               </span>
             </div>
             <span
-              className={`text-[11px] font-black mt-2 uppercase tracking-widest transition-colors ${
+              className={`text-[9px] sm:text-[11px] font-black mt-1.5 sm:mt-2 uppercase tracking-wider sm:tracking-widest text-center transition-colors ${
                 step >= 2 ? "text-primary" : "text-slate-400"
               }`}
             >
@@ -1583,7 +1583,7 @@ const PostAd: React.FC = () => {
           </div>
 
           {/* Connector Line 2-3 */}
-          <div className="h-1 flex-1 mx-2 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
+          <div className="h-1 flex-1 mx-1.5 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
             <div 
               className="h-full bg-primary transition-all duration-300 rounded-full"
               style={{ width: step >= 3 ? "100%" : "0%" }}
@@ -1596,16 +1596,16 @@ const PostAd: React.FC = () => {
             className={`flex flex-col items-center z-10 ${step > 3 ? "cursor-pointer group" : ""}`}
           >
             <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
                 step >= 3 ? "bg-primary text-white shadow-primary/30" : "bg-slate-100 text-slate-400 border border-slate-200"
               }`}
             >
-              <span className="material-icons text-xl">
+              <span className="material-icons text-base sm:text-xl">
                 {step > 3 ? "check" : "workspace_premium"}
               </span>
             </div>
             <span
-              className={`text-[11px] font-black mt-2 uppercase tracking-widest transition-colors ${
+              className={`text-[9px] sm:text-[11px] font-black mt-1.5 sm:mt-2 uppercase tracking-wider sm:tracking-widest text-center transition-colors ${
                 step >= 3 ? "text-primary" : "text-slate-400"
               }`}
             >
@@ -1614,7 +1614,7 @@ const PostAd: React.FC = () => {
           </div>
 
           {/* Connector Line 3-4 */}
-          <div className="h-1 flex-1 mx-2 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
+          <div className="h-1 flex-1 mx-1.5 sm:mx-3 rounded-full bg-slate-200 relative overflow-hidden">
             <div 
               className="h-full bg-primary transition-all duration-300 rounded-full"
               style={{ width: step >= 4 ? "100%" : "0%" }}
@@ -1624,18 +1624,18 @@ const PostAd: React.FC = () => {
           {/* Step 4: Media & Publish */}
           <div className="flex flex-col items-center z-10">
             <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold transition-all shadow-sm ${
                 step >= 4 ? "bg-primary text-white shadow-primary/30" : "bg-slate-100 text-slate-400 border border-slate-200"
               }`}
             >
-              <span className="material-icons text-xl">add_a_photo</span>
+              <span className="material-icons text-base sm:text-xl">add_a_photo</span>
             </div>
             <span
-              className={`text-[11px] font-black mt-2 uppercase tracking-widest transition-colors ${
+              className={`text-[9px] sm:text-[11px] font-black mt-1.5 sm:mt-2 uppercase tracking-wider sm:tracking-widest text-center transition-colors ${
                 step >= 4 ? "text-primary" : "text-slate-400"
               }`}
             >
-              4. Media & Publish
+              4. Publish
             </span>
           </div>
         </div>

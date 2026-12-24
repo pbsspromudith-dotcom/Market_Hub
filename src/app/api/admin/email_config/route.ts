@@ -1,9 +1,13 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/adminAuth';
 
 // GET — Read current email settings
 export async function GET() {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const { data: rows, error } = await supabase
       .from('email_settings')
@@ -31,6 +35,9 @@ export async function GET() {
 
 // POST — Save email settings
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const data = await req.json();
 
@@ -83,6 +90,9 @@ export async function POST(req: Request) {
 
 // PUT — Test email
 export async function PUT(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const data = await req.json();
     const testEmail = data.test_email || '';

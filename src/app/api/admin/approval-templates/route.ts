@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/adminAuth';
 
 // GET - List all approval templates with their linked stages
 export async function GET() {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     // Fetch templates
     const { data: templates, error: tplError } = await supabase
@@ -48,6 +52,9 @@ export async function GET() {
 
 // POST - Create or update an approval template (including stage assignments)
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { id, template_name, description, is_default, category_id, is_active, stages } = body;
