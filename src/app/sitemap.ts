@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { supabase } from '@/lib/supabase';
+import { assignCanonicalListingUrls } from '@/lib/listingSlug';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/selling-advice`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/buying-guides`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/market-trends`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
@@ -89,15 +114,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const { data: listings, error } = await supabase
       .from('listings')
-      .select('id, created_at, status')
+      .select('id, title, category, location, created_at, status')
       .not('status', 'eq', 'deleted')
       .not('status', 'eq', 'expired')
       .order('created_at', { ascending: false })
       .limit(10000);
 
     if (!error && listings) {
-      listingRoutes = listings.map((listing) => ({
-        url: `${baseUrl}/item/${listing.id}`,
+      const listingsWithSlugs = assignCanonicalListingUrls(listings as Array<{
+        id: number;
+        title?: string | null;
+        category?: string | null;
+        location?: string | null;
+        created_at?: string | null;
+        status?: string | null;
+      }>);
+      listingRoutes = listingsWithSlugs.map((listing) => ({
+        url: `${baseUrl}${listing.slug_url}`,
         lastModified: listing.created_at ? new Date(listing.created_at) : new Date(),
         changeFrequency: 'weekly',
         priority: 0.7,

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
+import { getCanonicalUrlForListing } from '@/lib/listingSlugServer';
 
 export async function POST(req: Request) {
   try {
@@ -258,9 +259,17 @@ export async function POST(req: Request) {
       console.error('Failed to query admins or trigger notification emails:', adminErr);
     }
 
+    const slugUrl = await getCanonicalUrlForListing({
+      id: allIds[0],
+      title: data.title,
+      category: data.category || null,
+      location: firstLoc.location,
+    });
+
     return NextResponse.json({
       success: true,
       id: allIds[0],
+      slug_url: slugUrl,
       all_ids: allIds,
       cities_count: allIds.length,
       status: listingStatus,

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { formatPrice } from '../constants';
 import { useUI } from '../components/UIProvider';
 import PromotionsAdmin from '@/components/admin/PromotionsAdmin';
+import { getListingUrl } from '@/lib/listingSlug';
 
 const AdminDashboard: React.FC = () => {
   const [adminStats, setAdminStats] = useState<any>(null);
@@ -1406,7 +1407,7 @@ const AdminDashboard: React.FC = () => {
               <div className="space-y-6">
                 {adminStats?.recentActivity ? adminStats.recentActivity.map((activity: any, i: number) => (
                   <Link
-                    key={activity.id || i} href={`/item/${activity.id}`}
+                    key={activity.id || i} href={getListingUrl(activity)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex gap-4 group/item hover:bg-slate-50/60 p-2 -m-2 rounded-2xl transition-all"

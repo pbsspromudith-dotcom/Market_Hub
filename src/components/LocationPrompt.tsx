@@ -43,7 +43,7 @@ const LocationPrompt: React.FC = () => {
           fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2`)
             .then(res => res.json())
             .then(data => {
-              if (data && data.address) {
+              if (data && data.address && String(data.address.country_code || '').toLowerCase() === 'ca') {
                 const rawCity = data.address.city || data.address.town || data.address.village || data.address.municipality || data.address.county || 'Toronto';
                 const rawState = data.address.state || '';
                 const state = provinceMap[rawState] || rawState || 'ON';
@@ -52,18 +52,18 @@ const LocationPrompt: React.FC = () => {
                 localStorage.setItem('user_lat', lat.toString());
                 localStorage.setItem('user_lon', lon.toString());
                 window.dispatchEvent(new Event('location_updated'));
+              } else {
+                // Non-Canadian visitor: keep Canada-wide (no city filter)
+                localStorage.removeItem('user_location');
+                window.dispatchEvent(new Event('location_updated'));
               }
             })
             .catch(err => {
               console.error("Failed to reverse geocode:", err);
-              localStorage.setItem('user_location', 'Toronto, ON');
-              window.dispatchEvent(new Event('location_updated'));
             });
         },
         (error) => {
           console.log("Location access denied or failed", error);
-          localStorage.setItem('user_location', 'Toronto, ON');
-          window.dispatchEvent(new Event('location_updated'));
         }
       );
     }

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import PayPalCheckoutModal, { PayPalPromotionPayload } from '../components/PayPalCheckoutModal';
 import { formatPrice } from '../constants';
 import { useUI } from '../components/UIProvider';
+import { getListingUrl } from '@/lib/listingSlug';
 
 const UserProfile: React.FC = () => {
   const navigate = useRouter();
@@ -583,7 +584,7 @@ const UserProfile: React.FC = () => {
               <div key={listing.id} className="group bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all border border-slate-100 flex flex-col sm:flex-row">
                 
                 {/* Image Section */}
-                <Link href={`/item/${listing.id}`} className="block w-full sm:w-72 h-48 sm:h-auto relative shrink-0 overflow-hidden bg-slate-100">
+                <Link href={getListingUrl(listing)} className="block w-full sm:w-72 h-48 sm:h-auto relative shrink-0 overflow-hidden bg-slate-100">
                   <img
                     src={listing.image || 'https://picsum.photos/seed/listing/800/600'}
                     alt={listing.title}
@@ -593,7 +594,7 @@ const UserProfile: React.FC = () => {
 
                 {/* Details Section */}
                 <div className="flex flex-col flex-1">
-                  <Link href={`/item/${listing.id}`} className="p-6 flex-1 flex flex-col justify-center">
+                  <Link href={getListingUrl(listing)} className="p-6 flex-1 flex flex-col justify-center">
                     {/* Status Badge */}
                     {listing.status === 'pending_approval' && (
                       <div className="flex items-center gap-1.5 mb-2">

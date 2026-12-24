@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { extractCityName, getExpandedLocationKeywords, isLocationMatch } from '@/utils';
+import { extractCityName, getExpandedLocationKeywords, isLocationMatch, isAllLocationsValue } from '@/utils';
+import { assignCanonicalListingUrls } from '@/lib/listingSlug';
 
 export async function GET(req: Request) {
   try {
@@ -27,13 +28,7 @@ export async function GET(req: Request) {
     // Filter by location / city (including expanded sub-cities) if provided
     if (!showAll && !userId && locationParam) {
       const cleanLoc = locationParam.trim();
-      if (
-        cleanLoc && 
-        cleanLoc.toLowerCase() !== 'all' && 
-        cleanLoc.toLowerCase() !== 'canada' && 
-        cleanLoc.toLowerCase() !== 'nationwide' && 
-        cleanLoc.toLowerCase() !== 'canada wide'
-      ) {
+      if (!isAllLocationsValue(cleanLoc)) {
         const keywords = getExpandedLocationKeywords(cleanLoc);
         if (keywords.length === 1) {
           query = query.ilike('location', `%${keywords[0]}%`);
@@ -52,13 +47,7 @@ export async function GET(req: Request) {
     let validListings = listingsList || [];
     if (!showAll && !userId && locationParam) {
       const cleanLoc = locationParam.trim();
-      if (
-        cleanLoc && 
-        cleanLoc.toLowerCase() !== 'all' && 
-        cleanLoc.toLowerCase() !== 'canada' && 
-        cleanLoc.toLowerCase() !== 'nationwide' && 
-        cleanLoc.toLowerCase() !== 'canada wide'
-      ) {
+      if (!isAllLocationsValue(cleanLoc)) {
         validListings = validListings.filter(row => isLocationMatch(row.location, cleanLoc));
       }
     }
@@ -138,8 +127,10 @@ export async function GET(req: Request) {
         });
     }
 
+    const listingsWithSlugs = assignCanonicalListingUrls(mappedListings);
+
     // Sort: Top ads first, then by newest
-    mappedListings.sort((a, b) => {
+    listingsWithSlugs.sort((a, b) => {
       if (a.is_top_ad && !b.is_top_ad) return -1;
       if (!a.is_top_ad && b.is_top_ad) return 1;
       
@@ -148,7 +139,7 @@ export async function GET(req: Request) {
       return dateB - dateA;
     });
 
-    return NextResponse.json(mappedListings);
+    return NextResponse.json(listingsWithSlugs);
   } catch (error: any) {
     console.error('Database error:', error);
     return NextResponse.json({ error: "Database error" }, { status: 500 });

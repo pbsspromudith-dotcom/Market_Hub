@@ -1841,19 +1841,29 @@ export function searchCanadianLocations(query: string, limit: number = 10): Loca
   return combined.slice(0, limit);
 }
 
+export function isAllLocationsValue(val: string | null | undefined): boolean {
+  if (!val) return true;
+  const lower = val.trim().toLowerCase();
+  return (
+    !lower ||
+    lower === 'all' ||
+    lower === 'all cities' ||
+    lower === 'all canada' ||
+    lower === 'all locations' ||
+    lower === 'canada' ||
+    lower === 'nationwide' ||
+    lower === 'canada wide' ||
+    lower === 'canada-wide'
+  );
+}
+
 /**
  * Extracts clean city name from a location string (e.g. "Toronto, ON" -> "Toronto").
  */
 export function extractCityName(locationStr: string): string {
   if (!locationStr) return '';
   const trimmed = locationStr.trim();
-  if (
-    !trimmed ||
-    trimmed.toLowerCase() === 'all' ||
-    trimmed.toLowerCase() === 'canada' ||
-    trimmed.toLowerCase() === 'nationwide' ||
-    trimmed.toLowerCase() === 'canada wide'
-  ) {
+  if (isAllLocationsValue(trimmed)) {
     return '';
   }
 
@@ -1876,13 +1886,7 @@ export function extractCityName(locationStr: string): string {
 export function getExpandedKeywordsForCity(input: string): string[] {
   if (!input) return [];
   const clean = input.trim();
-  if (
-    !clean ||
-    clean.toLowerCase() === 'all' ||
-    clean.toLowerCase() === 'canada' ||
-    clean.toLowerCase() === 'nationwide' ||
-    clean.toLowerCase() === 'canada wide'
-  ) {
+  if (isAllLocationsValue(clean)) {
     return [];
   }
 
@@ -1916,17 +1920,10 @@ export function isLocationMatch(
   adLocation: string | null | undefined,
   targetLocation: string | null | undefined
 ): boolean {
-  if (!targetLocation) return true;
-  const targetClean = targetLocation.trim();
-  if (
-    !targetClean ||
-    targetClean.toLowerCase() === 'all' ||
-    targetClean.toLowerCase() === 'canada' ||
-    targetClean.toLowerCase() === 'nationwide' ||
-    targetClean.toLowerCase() === 'canada wide'
-  ) {
+  if (isAllLocationsValue(targetLocation)) {
     return true;
   }
+  const targetClean = (targetLocation || '').trim();
 
   if (!adLocation) return false;
   const adClean = adLocation.trim();

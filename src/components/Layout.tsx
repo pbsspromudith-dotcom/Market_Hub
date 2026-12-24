@@ -30,10 +30,7 @@ const Layout: React.FC<LayoutProps> = ({
   const navigate = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
-  const [globalLocation, setGlobalLocation] = useState(() => {
-    if (typeof window === "undefined") return "Toronto, ON";
-    return localStorage.getItem("user_location") || "Toronto, ON";
-  });
+  const [globalLocation, setGlobalLocation] = useState("");
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
 
   interface Category {
@@ -104,12 +101,19 @@ const Layout: React.FC<LayoutProps> = ({
         console.error("Error loading social settings:", err),
       );
     const handleLocationUpdate = () => {
-      const loc = localStorage.getItem("user_location");
-      if (loc) setGlobalLocation(loc);
+      const loc = localStorage.getItem("user_location") || "";
+      setGlobalLocation(loc);
     };
     window.addEventListener("location_updated", handleLocationUpdate);
     return () => window.removeEventListener("location_updated", handleLocationUpdate);
   }, []);
+
+  useEffect(() => {
+    if (pathname === "/search") {
+      setGlobalSearch(searchParams?.get("q") || "");
+      setGlobalLocation(searchParams?.get("loc") || "");
+    }
+  }, [pathname, searchParams]);
 
   const CATEGORIES = categoriesTree.map((cat) => cat.CategoryName);
   const hoveredCategoryObj = categoriesTree.find(
@@ -118,16 +122,20 @@ const Layout: React.FC<LayoutProps> = ({
 
   const handleGlobalSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (globalLocation.trim()) {
-      localStorage.setItem("user_location", globalLocation.trim());
+    const trimmedLoc = globalLocation.trim();
+    if (trimmedLoc) {
+      localStorage.setItem("user_location", trimmedLoc);
       window.dispatchEvent(new Event("location_updated"));
     }
-    let url = "/search?";
-    if (globalSearch.trim())
-      url += `q=${encodeURIComponent(globalSearch.trim())}&`;
-    if (globalLocation.trim())
-      url += `loc=${encodeURIComponent(globalLocation.trim())}&`;
-    navigate.push(url.replace(/&$/, ""));
+    const params = new URLSearchParams();
+    if (globalSearch.trim()) {
+      params.set("q", globalSearch.trim());
+    }
+    if (trimmedLoc) {
+      params.set("loc", trimmedLoc);
+    }
+    const qs = params.toString();
+    navigate.push(qs ? `/search?${qs}` : "/search");
     window.scrollTo(0, 0);
   };
 
@@ -201,8 +209,8 @@ const Layout: React.FC<LayoutProps> = ({
                         window.dispatchEvent(new Event("location_updated"));
                       }}
                       variant="navbar"
-                      placeholder="City, Province..."
-                      syncWithLocalStorage={true}
+                      placeholder="All Cities (Canada)"
+                      syncWithLocalStorage={false}
                     />
                   </div>
                   <button
@@ -358,8 +366,8 @@ const Layout: React.FC<LayoutProps> = ({
                       window.dispatchEvent(new Event("location_updated"));
                     }}
                     variant="mobile"
-                    placeholder="City or sub-city..."
-                    syncWithLocalStorage={true}
+                    placeholder="All Cities (Canada)"
+                    syncWithLocalStorage={false}
                   />
                   <button
                     type="submit"
@@ -375,6 +383,13 @@ const Layout: React.FC<LayoutProps> = ({
                   className="block px-4 py-3 text-lg font-black text-slate-900 hover:bg-slate-50 rounded-2xl transition-all"
                 >
                   Browse
+                </Link>
+                <Link
+                  href="/about"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-4 py-3 text-lg font-black text-slate-900 hover:bg-slate-50 rounded-2xl transition-all"
+                >
+                  About Us
                 </Link>
                 {isLoggedIn && isAdmin && (
                   <Link
@@ -567,6 +582,14 @@ const Layout: React.FC<LayoutProps> = ({
                   </h3>
                   <div className="flex flex-col gap-4 mb-8">
                     <Link
+                      href="/about"
+                      onClick={handleNavClick}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      About Us
+                    </Link>
+
+                    <Link
                       href="/buying-guides"
                       onClick={handleNavClick}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
@@ -691,6 +714,17 @@ const Layout: React.FC<LayoutProps> = ({
                       Help Center
                     </Link>
                   </li> */}
+                  <li>
+                    <Link
+                      href="/about"
+                      onClick={() =>
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      About Us
+                    </Link>
+                  </li>
                   <li>
                     <Link
                       href="/contact"

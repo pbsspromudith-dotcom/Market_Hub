@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { formatPrice } from "../constants";
-import { calculateDistance, getExpandedLocationKeywords, extractCityName, isLocationMatch } from "../utils";
+import { calculateDistance, getExpandedLocationKeywords, extractCityName, isLocationMatch, isAllLocationsValue } from "../utils";
+import { getListingUrl } from "@/lib/listingSlug";
 import LocationAutocomplete from "@/components/LocationAutocomplete";
 import { 
   Home as HomeIcon, 
@@ -684,11 +686,9 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
   );
   const [listings, setListings] = useState<any[]>([]);
 
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
-  const [locationSearch, setLocationSearch] = useState(() => {
-    if (typeof window === "undefined") return "Toronto, ON";
-    return localStorage.getItem("user_location") || "Toronto, ON";
-  });
+  const [locationSearch, setLocationSearch] = useState("");
 
   const handleSelectLocation = (place: any) => {
     const cleanAddr = place.fullAddress || getCleanAddressString(place);
@@ -701,9 +701,25 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
     window.dispatchEvent(new Event("location_updated"));
   };
 
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) {
+      params.set("q", searchQuery.trim());
+    }
+    if (locationSearch.trim() && !isAllLocationsValue(locationSearch)) {
+      params.set("loc", locationSearch.trim());
+    }
+    const qs = params.toString();
+    router.push(qs ? `/search?${qs}` : "/search");
+    window.scrollTo(0, 0);
+  };
+
   const loadListings = (loc?: string) => {
-    const activeLoc = loc !== undefined ? loc : (localStorage.getItem("user_location") || locationSearch || "Toronto, ON");
-    const endpoint = activeLoc ? `/api/listings/read?location=${encodeURIComponent(activeLoc)}` : "/api/listings/read";
+    const activeLoc = (loc !== undefined ? loc : locationSearch).trim();
+    const endpoint = activeLoc && !isAllLocationsValue(activeLoc)
+      ? `/api/listings/read?location=${encodeURIComponent(activeLoc)}`
+      : "/api/listings/read";
     fetch(endpoint)
       .then((res) => res.json())
       .then((data) => {
@@ -726,11 +742,10 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
         setServerMessage("Backend is not running: " + err.message),
       );
 
-    const currentLoc = localStorage.getItem("user_location") || locationSearch || "Toronto, ON";
-    loadListings(currentLoc);
+    loadListings("");
 
     const handleLocationUpdate = () => {
-      const updatedLoc = localStorage.getItem("user_location") || "Toronto, ON";
+      const updatedLoc = localStorage.getItem("user_location") || "";
       setLocationSearch(updatedLoc);
       loadListings(updatedLoc);
     };
@@ -765,7 +780,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
             <span className="w-8 sm:w-10 h-[2px] bg-secondary hidden sm:inline-block"></span>
           </p>
 
-          <div className="max-w-4xl mx-auto bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-[2.5rem] shadow-xl sm:shadow-2xl shadow-primary-neutral/20 border border-slate-200/80 flex flex-col md:flex-row gap-2">
+          <form onSubmit={handleHeroSearch} className="max-w-4xl mx-auto bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-[2.5rem] shadow-xl sm:shadow-2xl shadow-primary-neutral/20 border border-slate-200/80 flex flex-col md:flex-row gap-2">
             <div className="flex-grow relative flex items-center min-h-[48px]">
               <span className="material-icons absolute left-4 sm:left-5 text-slate-400 text-xl pointer-events-none">
                 search
@@ -783,21 +798,23 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
             <div className="w-full md:w-72 relative flex items-center">
               <LocationAutocomplete
                 value={locationSearch}
-                onChange={(val) => setLocationSearch(val)}
+                onChange={(val) => {
+                  setLocationSearch(val);
+                  if (!val.trim()) loadListings("");
+                }}
                 onSelectLocation={(item) => handleSelectLocation(item)}
                 variant="hero"
-                placeholder="City, Province or Postal Code..."
-                syncWithLocalStorage={true}
+                placeholder="All Cities (Canada-Wide)"
+                syncWithLocalStorage={false}
               />
             </div>
-            <Link 
-              href={`/search?q=${encodeURIComponent(searchQuery)}&loc=${encodeURIComponent(locationSearch)}`}
-              onClick={() => window.scrollTo(0, 0)}
-              className="w-full md:w-auto bg-secondary hover:bg-secondary-hover text-white px-8 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-[1.8rem] font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center shadow-lg shadow-secondary/25 active:scale-95 shrink-0"
+            <button
+              type="submit"
+              className="w-full md:w-auto bg-secondary hover:bg-secondary-hover text-white px-8 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-[1.8rem] font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center shadow-lg shadow-secondary/25 active:scale-95 shrink-0 cursor-pointer"
             >
               Explore
-            </Link>
-          </div>
+            </button>
+          </form>
 
           <div className="mt-8 sm:mt-12 flex flex-wrap justify-center gap-4 sm:gap-8 text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest">
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -899,7 +916,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
 
         {/* Home Page Featured Showcase Gallery */}
         {(() => {
-          const activeLoc = locationSearch || (typeof window !== "undefined" ? localStorage.getItem("user_location") : "") || "";
+          const activeLoc = locationSearch.trim();
           const homeGalleryItems = listings.filter((item: any) => {
             const isShowcase = item.is_home_gallery || item.is_home_page;
             if (!isShowcase) return false;
@@ -934,7 +951,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                 {homeGalleryItems.map((item: any) => (
                   <Link 
                     key={item.id} 
-                    href={`/item/${item.id}`}
+                    href={getListingUrl(item)}
                     onClick={() => window.scrollTo(0, 0)}
                     className="group bg-white rounded-2xl sm:rounded-[2rem] border border-blue-200/80 overflow-hidden shadow-lg shadow-blue-500/5 hover:shadow-2xl hover:border-blue-500 transition-all duration-300 flex flex-col"
                   >
@@ -995,13 +1012,13 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-4.5 xl:gap-5">
               {listings
                 .filter((item: any) => {
-                  const activeLoc = locationSearch || (typeof window !== "undefined" ? localStorage.getItem("user_location") : "") || "";
+                  const activeLoc = locationSearch.trim();
                   return isLocationMatch(item.location, activeLoc);
                 })
                 .slice(0, homepageAdCount)
                 .map((item: any) => (
                 <Link 
-                  href={`/item/${item.id}`}
+                  href={getListingUrl(item)}
                   key={item.id}
                   onClick={() => window.scrollTo(0, 0)}
                   className={`group rounded-2xl sm:rounded-[1.75rem] border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all flex flex-col ${item.is_featured ? 'bg-accent-beige' : 'bg-white'}`}

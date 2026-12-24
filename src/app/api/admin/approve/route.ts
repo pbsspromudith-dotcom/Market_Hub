@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
+import { getCanonicalUrlForListing } from '@/lib/listingSlugServer';
 
 // POST - Approve or reject a listing at a specific stage
 export async function POST(req: Request) {
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
     // Fetch listing & owner details for email notifications
     const { data: listing } = await supabase
       .from('listings')
-      .select('title, user_id, contact_email')
+      .select('id, title, category, location, user_id, contact_email')
       .eq('id', listing_id)
       .maybeSingle();
 
@@ -151,6 +152,12 @@ export async function POST(req: Request) {
       // Send approval notification email
       if (userEmail && listing) {
         try {
+          const listingSlugUrl = await getCanonicalUrlForListing({
+            id: Number(listing_id),
+            title: listing.title,
+            category: listing.category,
+            location: listing.location,
+          });
           const emailHtml = getThemedEmailHtml(
             'Ad Approved',
             `
@@ -160,7 +167,7 @@ export async function POST(req: Request) {
                 Great news! Your ad submission <strong>"${listing.title}"</strong> has been fully reviewed and approved by our moderation team. It is now live on the site.
               </p>
               <div style="text-align: center; margin-bottom: 30px; margin-top: 25px;">
-                <a href="${baseUrl}/item/${listing_id}" style="display: inline-block; padding: 13px 28px; background-color: #1774F5; color: #ffffff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; box-shadow: 0 4px 12px rgba(23, 116, 245, 0.2);">View Live Ad</a>
+                <a href="${baseUrl}${listingSlugUrl}" style="display: inline-block; padding: 13px 28px; background-color: #1774F5; color: #ffffff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; box-shadow: 0 4px 12px rgba(23, 116, 245, 0.2);">View Live Ad</a>
               </div>
               <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5B616A; text-align: center;">
                 Thank you for posting on HitAds.ca!

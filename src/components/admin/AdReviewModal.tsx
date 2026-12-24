@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatPrice } from '@/constants';
+import { getListingUrl } from '@/lib/listingSlug';
 
 interface AdReviewModalProps {
   listing: any;
@@ -102,7 +103,7 @@ export default function AdReviewModal({
           </div>
           <div className="flex items-center gap-2">
             <a
-              href={`/item/${listing.id}`}
+              href={getListingUrl(listing)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:text-primary hover:border-primary/40 rounded-xl text-xs font-bold transition-all shadow-xs"

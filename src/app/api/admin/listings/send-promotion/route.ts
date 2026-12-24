@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { sendEmail, getThemedEmailHtml } from '@/lib/email';
+import { getCanonicalUrlForListing } from '@/lib/listingSlugServer';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,8 @@ export async function POST(req: Request) {
     }
 
     const listingTitle = listing.title || 'Your advertisement';
-    const listingUrl = `https://hitads.ca/item/${listing.id}`;
+    const slugPath = await getCanonicalUrlForListing(listing);
+    const listingUrl = `https://hitads.ca${slugPath}`;
 
     let emailSubject = subject?.trim();
     let emailHtml = '';

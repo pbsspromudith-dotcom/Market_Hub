@@ -5,9 +5,21 @@ import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { trackUserRegistration } from "../analytics";
 import ReCAPTCHA from "react-google-recaptcha";
+import { supabaseBrowser } from "@/lib/supabaseBrowser";
 
 interface LoginProps {
   onLogin: () => void;
+}
+
+const POST_LOGIN_REDIRECT_KEY = "post_login_redirect";
+
+function getSafeRedirectPath(raw: string | null | undefined): string {
+  if (!raw) return "/";
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/login")) {
+    return "/";
+  }
+  return trimmed;
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
@@ -37,7 +49,91 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [pendingEmail, setPendingEmail] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [resending, setResending] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<"google" | "facebook" | null>(null);
   const [isLocalhost, setIsLocalhost] = useState(false);
+  const rawRedirectParam =
+    searchParams?.get("redirect") ||
+    searchParams?.get("next") ||
+    searchParams?.get("returnTo") ||
+    null;
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && rawRedirectParam) {
+      const safe = getSafeRedirectPath(rawRedirectParam);
+      if (safe !== "/") {
+        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, safe);
+      }
+    }
+  }, [rawRedirectParam]);
+
+  const resolvePostLoginDestination = () => {
+    const fromParam = getSafeRedirectPath(rawRedirectParam);
+    if (fromParam !== "/") return fromParam;
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY);
+      const safeSaved = getSafeRedirectPath(saved);
+      if (safeSaved !== "/") return safeSaved;
+    }
+    return "/";
+  };
+
+  const pendingDestination = rawRedirectParam
+    ? getSafeRedirectPath(rawRedirectParam)
+    : "/";
+
+  const handleSocialLogin = async (provider: "google" | "facebook") => {
+    setError("");
+    setSuccessMsg("");
+    setSocialLoading(provider);
+
+    try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+      // Check whether the provider is enabled in Supabase Auth before redirecting
+      if (supabaseUrl && supabaseKey) {
+        const settingsRes = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+          headers: { apikey: supabaseKey },
+        }).catch(() => null);
+        if (settingsRes?.ok) {
+          const settings = await settingsRes.json().catch(() => null);
+          if (settings?.external && settings.external[provider] === false) {
+            const label = provider === "google" ? "Google" : "Facebook";
+            setError(
+              `${label} sign-in is not enabled in Supabase Auth yet. Please enable the ${label} provider in your Supabase Dashboard (Authentication → Providers) or sign in with email.`
+            );
+            setSocialLoading(null);
+            return;
+          }
+        }
+      }
+
+      const destination = resolvePostLoginDestination();
+      if (typeof window !== "undefined" && destination !== "/") {
+        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, destination);
+      }
+
+      const callbackUrl =
+        destination !== "/"
+          ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(destination)}`
+          : `${window.location.origin}/auth/callback`;
+
+      const { error: oauthError } = await supabaseBrowser.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: callbackUrl,
+        },
+      });
+
+      if (oauthError) {
+        setError(oauthError.message || "Unable to start social sign-in.");
+        setSocialLoading(null);
+      }
+    } catch (err: any) {
+      setError(err?.message || "Social sign-in failed. Please try again.");
+      setSocialLoading(null);
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -150,7 +246,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           );
           window.dispatchEvent(new Event("auth_updated"));
           onLogin();
-          navigate.push("/");
+          const destination = resolvePostLoginDestination();
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+          }
+          navigate.push(destination);
         } else if (data?.needsVerification) {
           // User exists but email not verified
           setPendingEmail(data.email || email);
@@ -412,6 +512,18 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           )}
 
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {pendingDestination !== "/" && (authMode === "login" || authMode === "register") && (
+              <div className="bg-blue-50 border border-blue-100 text-blue-700 px-4 py-3 rounded-xl text-xs font-bold flex items-center gap-2">
+                <span className="material-icons text-sm">info</span>
+                <span>
+                  {authMode === "login" ? "Sign in" : "Create an account"} to continue to{" "}
+                  <span className="underline">
+                    {pendingDestination === "/post-ad" ? "Post an Ad" : pendingDestination}
+                  </span>
+                  .
+                </span>
+              </div>
+            )}
             {error && (
               <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-xs font-bold flex items-center gap-2 animate-bounce">
                 <span className="material-icons text-sm">error</span>
@@ -558,7 +670,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || socialLoading !== null}
               className="w-full bg-secondary hover:bg-secondary-hover text-white font-black py-5 rounded-2xl transition-all shadow-xl shadow-secondary/25 flex items-center justify-center gap-2 group disabled:opacity-50"
             >
               {submitText}
@@ -566,6 +678,47 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 arrow_forward
               </span>
             </button>
+
+            {(authMode === "login" || authMode === "register") && (
+              <div className="pt-2 space-y-4">
+                <div className="relative flex items-center justify-center">
+                  <div className="border-t border-slate-200 w-full" />
+                  <span className="bg-white px-3 text-[10px] font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">
+                    Or continue with
+                  </span>
+                  <div className="border-t border-slate-200 w-full" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    disabled={isLoading || socialLoading !== null}
+                    onClick={() => handleSocialLogin("google")}
+                    className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-2xl text-xs font-black text-slate-700 transition-all shadow-2xs disabled:opacity-50 cursor-pointer"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+                      <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z" />
+                      <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z" />
+                      <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+                    </svg>
+                    {socialLoading === "google" ? "Connecting..." : "Google"}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isLoading || socialLoading !== null}
+                    onClick={() => handleSocialLogin("facebook")}
+                    className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-2xl text-xs font-black transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                    </svg>
+                    {socialLoading === "facebook" ? "Connecting..." : "Facebook"}
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
         </div>
 

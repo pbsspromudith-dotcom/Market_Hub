@@ -115,8 +115,26 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
     e.stopPropagation();
     setInputValue('');
     if (onChange) onChange('');
-    setIsOpen(true);
+    if (syncWithLocalStorage && typeof window !== 'undefined') {
+      localStorage.removeItem('user_location');
+      localStorage.removeItem('user_lat');
+      localStorage.removeItem('user_lon');
+      window.dispatchEvent(new Event('location_updated'));
+    }
+    setIsOpen(false);
     inputRef.current?.focus();
+  };
+
+  const handleSelectAllCities = () => {
+    setInputValue('');
+    if (onChange) onChange('');
+    if (syncWithLocalStorage && typeof window !== 'undefined') {
+      localStorage.removeItem('user_location');
+      localStorage.removeItem('user_lat');
+      localStorage.removeItem('user_lon');
+      window.dispatchEvent(new Event('location_updated'));
+    }
+    setIsOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -263,6 +281,25 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               </span>
               <span className="text-[9px] font-bold text-slate-400">10 Provinces</span>
             </div>
+          )}
+
+          {variant !== 'form' && (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handleSelectAllCities();
+              }}
+              className="w-full px-4 py-2.5 flex items-center gap-3 text-left border-b border-slate-100 hover:bg-primary/5 transition-colors"
+            >
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <span className="material-icons text-base">public</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black text-slate-800 leading-tight">All Cities (Canada-Wide)</p>
+                <p className="text-xs text-slate-400 font-medium truncate mt-0.5">Search ads across every city in Canada</p>
+              </div>
+            </button>
           )}
 
           {suggestions.length > 0 ? (

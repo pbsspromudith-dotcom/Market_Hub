@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { getCanonicalUrlForListing } from '@/lib/listingSlugServer';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -91,9 +92,11 @@ export async function GET(req: Request) {
     }
 
     const PLACEHOLDER_PHONE = '+1 (555) 123-4567';
+    const slugUrl = await getCanonicalUrlForListing(listing);
     
     const formattedListing: any = {
       ...listing,
+      slug_url: slugUrl,
       image: fixImagePath(image),
       allImages: allImages.map(fixImagePath),
       seller_name: seller?.name,

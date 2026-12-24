@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 const SellingAdvice: React.FC = () => {
   const [activeSection, setActiveSection] = React.useState<string | null>(null);
@@ -402,8 +403,15 @@ const SellingAdvice: React.FC = () => {
             Create better listings, attract more buyers, and sell faster across
             Canada with our expert selling tips.
           </p>
-          <div className="pt-4">
-            <span className="bg-white/10 backdrop-blur-md px-8 py-3 rounded-full text-xs font-black uppercase tracking-[0.3em] border border-white/20">
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/post-ad"
+              className="bg-secondary hover:bg-secondary-hover text-white px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-secondary/30 transition-all inline-flex items-center gap-2 hover:-translate-y-0.5"
+            >
+              <span className="material-icons text-lg">add_circle_outline</span>
+              Post an Ad
+            </Link>
+            <span className="bg-white/10 backdrop-blur-md px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-[0.3em] border border-white/20">
               Professional Results
             </span>
           </div>
@@ -451,7 +459,7 @@ const SellingAdvice: React.FC = () => {
                   Check our first-time seller checklist to get started
                   professionally.
                 </p>
-                <div className="space-y-3">
+                <div className="space-y-3 mb-6">
                   {[
                     "Clean your item",
                     "Take quality photos",
@@ -466,6 +474,13 @@ const SellingAdvice: React.FC = () => {
                     </div>
                   ))}
                 </div>
+                <Link
+                  href="/post-ad"
+                  className="w-full bg-white text-primary hover:bg-slate-100 font-black py-3.5 px-5 rounded-2xl text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <span className="material-icons text-base">add_circle_outline</span>
+                  Post an Ad Now
+                </Link>
               </div>
             </div>
           </aside>
@@ -515,6 +530,15 @@ const SellingAdvice: React.FC = () => {
                     Connecting individuals and businesses across Canada with
                     local buyers.
                   </p>
+                  <div className="pt-2">
+                    <Link
+                      href="/post-ad"
+                      className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary-hover text-white font-black px-8 py-4 rounded-2xl text-xs uppercase tracking-widest shadow-xl shadow-secondary/25 transition-all"
+                    >
+                      <span className="material-icons text-lg">add_circle_outline</span>
+                      Post an Ad on HitAds
+                    </Link>
+                  </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-8">
                     {[
                       "Free Listings",

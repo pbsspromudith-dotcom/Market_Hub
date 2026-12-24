@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatPrice } from '../constants';
+import { getListingUrl } from '@/lib/listingSlug';
 
 const TorontoClassifieds: React.FC = () => {
   const [listings, setListings] = useState<any[]>([]);
@@ -109,7 +110,7 @@ const TorontoClassifieds: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {listings.map(item => (
-                <Link href={`/item/${item.id}`} key={item.id} className="group bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-xl transition-all">
+                <Link href={getListingUrl(item)} key={item.id} className="group bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-xl transition-all">
                   <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
                     <img src={item.image || 'https://picsum.photos/seed/default/800/600'} alt={item.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>

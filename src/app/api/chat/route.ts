@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { getExpandedLocationKeywords } from '@/utils';
+import { getListingUrl } from '@/lib/listingSlug';
 
 export const dynamic = 'force-dynamic';
 
@@ -363,7 +364,7 @@ What would you like to explore?`,
           location: item.location || 'Canada',
           category: item.category || 'Classifieds',
           image: firstImg,
-          url: `/item/${item.id}`,
+          url: getListingUrl(item),
         };
       });
 

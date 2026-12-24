@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { formatPrice } from '../constants';
-import { calculateDistance, extractCityName, getExpandedLocationKeywords, isLocationMatch } from '../utils';
+import { calculateDistance, extractCityName, getExpandedLocationKeywords, isLocationMatch, isAllLocationsValue } from '../utils';
 import LocationAutocomplete from '@/components/LocationAutocomplete';
+import { getListingUrl } from '@/lib/listingSlug';
 
 const CATEGORY_SYNONYMS: Record<string, string[]> = {
   'Vehicles': ['vehicle', 'vehicles', 'car', 'cars', 'truck', 'trucks', 'suv', 'suvs', 'motorcycle', 'motorcycles', 'auto', 'automotive', 'boat', 'boats', 'rv', 'rvs', 'van', 'vans', 'atv', 'atvs', 'classic car', 'classic cars', 'heavy equipment', 'trailers', 'trailer', 'auto parts', 'motor', 'motors', 'wheel', 'wheels', 'drive'],
@@ -38,15 +39,16 @@ const SearchResults: React.FC = () => {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
+  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const location = { pathname, search: searchParams ? "?" + searchParams.toString() : "", state: null };
   const queryParams = new URLSearchParams(location.search);
   const initialQ = queryParams.get('q') || '';
-  const initialCat = queryParams.get('cat') || null;
+  const initialCat = queryParams.get('cat') || queryParams.get('category') || null;
   const initialSub = queryParams.get('sub') || null;
   const initialSubSub = queryParams.get('subsub') || null;
-  const initialLoc = queryParams.get('loc') || '';
+  const initialLoc = queryParams.get('loc') || queryParams.get('location') || queryParams.get('city') || '';
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState(initialQ);
@@ -75,18 +77,23 @@ const SearchResults: React.FC = () => {
   // Update states if URL changes
   useEffect(() => {
     setSearchQuery(queryParams.get('q') || '');
-    setSelectedCategory(queryParams.get('cat') || null);
+    setSelectedCategory(queryParams.get('cat') || queryParams.get('category') || null);
     setSelectedSubCategory(queryParams.get('sub') || null);
     setSelectedSubSubCategory(queryParams.get('subsub') || null);
-    const loc = queryParams.get('loc') || '';
-    setLocationSearch(loc);
-    setLocationFilterActive(!!loc);
+    const loc = queryParams.get('loc') || queryParams.get('location') || queryParams.get('city') || '';
+    setLocationSearch(isAllLocationsValue(loc) ? '' : loc);
+    setLocationFilterActive(!isAllLocationsValue(loc));
+    setCurrentPage(1);
   }, [location.search]);
 
   useEffect(() => {
     setIsLoading(true);
-    const activeLoc = locationSearch || queryParams.get('loc') || (typeof window !== 'undefined' ? localStorage.getItem('user_location') : '') || '';
-    const endpoint = activeLoc ? `/api/listings/read?location=${encodeURIComponent(activeLoc)}` : '/api/listings/read';
+    // Only filter by location when the user explicitly selected a city;
+    // when no city is selected, fetch matching ads across ALL cities.
+    const activeLoc = locationSearch.trim();
+    const endpoint = activeLoc && !isAllLocationsValue(activeLoc)
+      ? `/api/listings/read?location=${encodeURIComponent(activeLoc)}`
+      : '/api/listings/read';
     fetch(endpoint)
       .then(res => res.json())
       .then(data => {
@@ -110,7 +117,7 @@ const SearchResults: React.FC = () => {
         }
       })
       .catch(console.error);
-  }, [location.search, locationSearch]);
+  }, [locationSearch]);
 
   // Normalize category aliases: DB has both 'Cars' and 'Vehicles' for the same category
   const CATEGORY_ALIASES: Record<string, string[]> = {
@@ -127,12 +134,28 @@ const SearchResults: React.FC = () => {
     const cleanAddr = place.fullAddress || (place.address?.city ? `${place.address.city}, ${place.address.state || ''}` : place.display_name?.split(',')[0] || '');
     
     setLocationSearch(cleanAddr);
-    localStorage.setItem("user_location", cleanAddr);
-    if (place.lat && place.lon) {
-      localStorage.setItem("user_lat", place.lat);
-      localStorage.setItem("user_lon", place.lon);
+    setLocationFilterActive(!!cleanAddr);
+    setCurrentPage(1);
+    if (cleanAddr) {
+      localStorage.setItem("user_location", cleanAddr);
+      if (place.lat && place.lon) {
+        localStorage.setItem("user_lat", place.lat);
+        localStorage.setItem("user_lon", place.lon);
+      }
+      window.dispatchEvent(new Event("location_updated"));
     }
-    window.dispatchEvent(new Event("location_updated"));
+  };
+
+  const handleClearCityFilter = () => {
+    setLocationSearch('');
+    setLocationFilterActive(false);
+    setCurrentPage(1);
+    const params = new URLSearchParams(searchParams ? searchParams.toString() : '');
+    params.delete('loc');
+    params.delete('location');
+    params.delete('city');
+    const qs = params.toString();
+    router.replace(qs ? `/search?${qs}` : '/search');
   };
 
   const getSearchRelevanceScore = (item: any, query: string): number => {
@@ -203,9 +226,9 @@ const SearchResults: React.FC = () => {
       if (!match) return false;
     }
     
-    // location filter — strictly filter by area/city
-    const activeLoc = locationSearch || queryParams.get('loc') || (typeof window !== 'undefined' ? localStorage.getItem('user_location') : '') || '';
-    if (distance !== 'Nationwide' && activeLoc && activeLoc.trim() && activeLoc.toLowerCase() !== 'all' && activeLoc.toLowerCase() !== 'canada') {
+    // location filter — only filter when a city is explicitly selected; show all cities when blank
+    const activeLoc = locationSearch.trim();
+    if (distance !== 'Nationwide' && activeLoc && !isAllLocationsValue(activeLoc)) {
       const match = isLocationMatch(item.location, activeLoc);
       if (!match) return false;
     }
@@ -318,8 +341,8 @@ const SearchResults: React.FC = () => {
                     onChange={(val) => setLocationSearch(val)}
                     onSelectLocation={(item) => handleSelectLocation(item)}
                     variant="filter"
-                    placeholder="City, sub-city or postcode..."
-                    syncWithLocalStorage={true}
+                    placeholder="All Cities (Canada-Wide)"
+                    syncWithLocalStorage={false}
                   />
                 </div>
                 <div>
@@ -399,8 +422,8 @@ const SearchResults: React.FC = () => {
                 onChange={(val) => setLocationSearch(val)}
                 onSelectLocation={(item) => handleSelectLocation(item)}
                 variant="filter"
-                placeholder="City or Postcode"
-                syncWithLocalStorage={true}
+                placeholder="All Cities (Canada-Wide)"
+                syncWithLocalStorage={false}
               />
             </div>
 
@@ -479,24 +502,96 @@ const SearchResults: React.FC = () => {
       <div className="flex flex-col gap-8">
         {/* Results Content */}
         <main className="w-full space-y-6">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <nav className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                Home / Search Results
-              </nav>
-              <h1 className="text-2xl font-black">{filteredListings.length} Results Found</h1>
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <nav className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                  Home / Search Results
+                </nav>
+                <h1 className="text-2xl font-black">
+                  {filteredListings.length} Results Found
+                  {searchQuery ? <span className="text-primary"> for &ldquo;{searchQuery}&rdquo;</span> : null}
+                </h1>
+                <p className="text-xs font-bold text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+                  <span>
+                    Showing ads in{' '}
+                    <span className="text-slate-800">
+                      {locationSearch.trim() && !isAllLocationsValue(locationSearch) ? locationSearch : 'All Cities (Canada-Wide)'}
+                    </span>
+                  </span>
+                  {locationSearch.trim() && !isAllLocationsValue(locationSearch) && (
+                    <button
+                      type="button"
+                      onClick={handleClearCityFilter}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors text-[11px] font-bold"
+                    >
+                      Show All Cities <span className="material-icons text-[13px]">close</span>
+                    </button>
+                  )}
+                </p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sort by:</span>
+                <select 
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value)}
+                  className="text-sm border-slate-200 rounded-xl focus:ring-primary focus:border-primary pr-10"
+                >
+                  <option value="Most Recent">Most Recent</option>
+                  <option value="Price: Low to High">Price: Low to High</option>
+                  <option value="Price: High to Low">Price: High to Low</option>
+                </select>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sort by:</span>
-              <select 
-                value={sortOption}
-                onChange={(e) => setSortOption(e.target.value)}
-                className="text-sm border-slate-200 rounded-xl focus:ring-primary focus:border-primary pr-10"
-              >
-                <option value="Most Recent">Most Recent</option>
-                <option value="Price: Low to High">Price: Low to High</option>
-                <option value="Price: High to Low">Price: High to Low</option>
-              </select>
+
+            {/* Inline Desktop/Tablet Search & City Filter Bar */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-4 border-t border-slate-100">
+              <div className="md:col-span-5 relative flex items-center">
+                <span className="material-icons absolute left-3.5 text-slate-400 text-lg pointer-events-none">search</span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                  placeholder="Filter by keyword (e.g., Samsung, Civic, Sofa)..."
+                  className="w-full border border-slate-200 rounded-xl text-sm bg-slate-50 py-3 pl-10 pr-8 focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold text-slate-700 outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                    aria-label="Clear search query"
+                    className="absolute right-2.5 text-slate-400 hover:text-slate-700"
+                  >
+                    <span className="material-icons text-sm">close</span>
+                  </button>
+                )}
+              </div>
+              <div className="md:col-span-4">
+                <LocationAutocomplete
+                  value={locationSearch}
+                  onChange={(val) => { setLocationSearch(val); setLocationFilterActive(!isAllLocationsValue(val)); setCurrentPage(1); }}
+                  onSelectLocation={(item) => handleSelectLocation(item)}
+                  variant="filter"
+                  placeholder="All Cities (Canada-Wide)"
+                  syncWithLocalStorage={false}
+                />
+              </div>
+              <div className="md:col-span-3 flex gap-2">
+                <input
+                  type="number"
+                  placeholder="Min $"
+                  value={minPrice}
+                  onChange={(e) => { setMinPrice(e.target.value); setCurrentPage(1); }}
+                  className="w-1/2 border border-slate-200 rounded-xl text-sm bg-slate-50 py-3 px-3 focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold text-slate-700 outline-none"
+                />
+                <input
+                  type="number"
+                  placeholder="Max $"
+                  value={maxPrice}
+                  onChange={(e) => { setMaxPrice(e.target.value); setCurrentPage(1); }}
+                  className="w-1/2 border border-slate-200 rounded-xl text-sm bg-slate-50 py-3 px-3 focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold text-slate-700 outline-none"
+                />
+              </div>
             </div>
           </div>
 
@@ -504,7 +599,7 @@ const SearchResults: React.FC = () => {
               {isLoading && <p className="text-center p-10 font-bold col-span-full">Loading listings...</p>}
               {!isLoading && filteredListings.length === 0 && <p className="text-center p-10 font-bold text-slate-500 col-span-full">No matching listings found.</p>}
               {paginatedListings.map((item) => (
-              <Link href={`/item/${item.id}`} 
+              <Link href={getListingUrl(item)} 
                 key={item.id} 
                 className={`group flex flex-col bg-white rounded-2xl border overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all ${
                   item.is_top_ad

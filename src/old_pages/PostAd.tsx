@@ -8,6 +8,10 @@ import PayPalCheckoutModal, { PayPalPromotionPayload } from "../components/PayPa
 import { useUI } from "../components/UIProvider";
 import LocationAutocomplete from "../components/LocationAutocomplete";
 import PricingPlansModal from "../components/PricingPlansModal";
+import { formatPrice } from "../constants";
+import { getListingUrl } from "@/lib/listingSlug";
+
+const POST_AD_DRAFT_KEY = "hitads_post_ad_draft_v1";
 const CAR_FEATURES_LIST = [
   "Alloy Wheels",
   "Backup Camera",
@@ -178,38 +182,112 @@ const PostAd: React.FC = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { showAlert, showConfirm } = useUI();
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [publishedConfirmation, setPublishedConfirmation] = useState<{
+    id: number;
+    slugUrl: string;
+    title: string;
+    category: string;
+    price: number;
+    priceType: string;
+    location: string;
+    status: 'active' | 'pending_approval';
+    paymentReceiptId?: string;
+    paymentNote?: string;
+  } | null>(null);
+  const publishLockRef = React.useRef(false);
+  const draftHydratedRef = React.useRef(false);
+
+  const clearSavedDraft = () => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(POST_AD_DRAFT_KEY);
+      } catch {}
+    }
+    setDraftRestored(false);
+  };
 
   useEffect(() => {
-    // Auth Check
+    // Auth Check — preserve intended destination (including query string) after sign-in
     const userStr = localStorage.getItem("user");
     if (!userStr) {
-      showAlert("You must be logged in to post an ad.", "info");
-      navigate.push("/login?redirect=/post-ad");
+      const qs = searchParams?.toString();
+      const intended = qs ? `${pathname || "/post-ad"}?${qs}` : (pathname || "/post-ad");
+      showAlert("Please sign in to post an ad.", "info");
+      navigate.replace(`/login?redirect=${encodeURIComponent(intended)}`);
       return;
     }
 
-    if (!searchParams?.get("edit")) {
-      setStep(1);
-      setCategory("");
-      setTitle("");
-      setDescription("");
-      setPrice("");
-      setPriceType("amount");
-      setLocation("");
-      setPostalCode("");
-      setCarMake("");
-      setCarModel("");
-      setCarFeatures([]);
-      setYoutubeLink("");
-      setFacebookLink("");
-      setElectronBrand("");
-      setElectronModel("");
-      setImageFiles(Array(20).fill(null));
-      setImagePreviews(Array(20).fill(null));
-      setPostInMultipleCities(false);
-      setSelectedCities([]);
-      setCategoryPath([]);
-      setTemplateConfig({});
+    setIsAuthReady(true);
+
+    // Restore saved draft when creating a new ad (never overwrite draft on re-render or failed submit)
+    if (!searchParams?.get("edit") && !draftHydratedRef.current) {
+      draftHydratedRef.current = true;
+      try {
+        const savedRaw = localStorage.getItem(POST_AD_DRAFT_KEY);
+        if (savedRaw) {
+          const d = JSON.parse(savedRaw);
+          if (d && typeof d === "object") {
+            if (typeof d.step === "number" && d.step >= 1 && d.step <= 4) setStep(d.step);
+            if (typeof d.category === "string") setCategory(d.category);
+            if (typeof d.title === "string") setTitle(d.title);
+            if (typeof d.description === "string") setDescription(d.description);
+            if (typeof d.price === "string") setPrice(d.price);
+            if (typeof d.priceType === "string") setPriceType(d.priceType);
+            if (typeof d.location === "string") setLocation(d.location);
+            if (typeof d.postalCode === "string") setPostalCode(d.postalCode);
+            if (typeof d.latitude === "number" || d.latitude === null) setLatitude(d.latitude);
+            if (typeof d.longitude === "number" || d.longitude === null) setLongitude(d.longitude);
+            if (typeof d.contactEmail === "string") setContactEmail(d.contactEmail);
+            if (typeof d.contactPhone === "string") setContactPhone(d.contactPhone);
+            if (typeof d.includeEmail === "boolean") setIncludeEmail(d.includeEmail);
+            if (typeof d.includePhone === "boolean") setIncludePhone(d.includePhone);
+            if (typeof d.condition === "string") setCondition(d.condition);
+            if (typeof d.carVIN === "string") setCarVIN(d.carVIN);
+            if (typeof d.carMake === "string") setCarMake(d.carMake);
+            if (typeof d.carModel === "string") setCarModel(d.carModel);
+            if (typeof d.carYear === "string") setCarYear(d.carYear);
+            if (typeof d.carTrim === "string") setCarTrim(d.carTrim);
+            if (typeof d.carMileage === "string") setCarMileage(d.carMileage);
+            if (typeof d.carTransmission === "string") setCarTransmission(d.carTransmission);
+            if (typeof d.carFuelType === "string") setCarFuelType(d.carFuelType);
+            if (typeof d.carBodyType === "string") setCarBodyType(d.carBodyType);
+            if (typeof d.carDrivetrain === "string") setCarDrivetrain(d.carDrivetrain);
+            if (typeof d.carColor === "string") setCarColor(d.carColor);
+            if (typeof d.carDoors === "string") setCarDoors(d.carDoors);
+            if (typeof d.carSeatingCapacity === "string") setCarSeatingCapacity(d.carSeatingCapacity);
+            if (Array.isArray(d.carFeatures)) setCarFeatures(d.carFeatures);
+            if (typeof d.youtubeLink === "string") setYoutubeLink(d.youtubeLink);
+            if (typeof d.facebookLink === "string") setFacebookLink(d.facebookLink);
+            if (typeof d.electronBrand === "string") setElectronBrand(d.electronBrand);
+            if (typeof d.electronModel === "string") setElectronModel(d.electronModel);
+            if (d.selectedPlan === "free" || d.selectedPlan === "boost" || d.selectedPlan === "premium") {
+              setSelectedPlan(d.selectedPlan);
+            }
+            if (typeof d.postInMultipleCities === "boolean") setPostInMultipleCities(d.postInMultipleCities);
+            if (Array.isArray(d.selectedCities)) setSelectedCities(d.selectedCities);
+            if (d.dynamicAttributesValues && typeof d.dynamicAttributesValues === "object") {
+              setDynamicAttributesValues(d.dynamicAttributesValues);
+            }
+            if (Array.isArray(d.imagePreviews) && d.imagePreviews.some(Boolean)) {
+              const restoredPreviews = Array(20).fill(null);
+              d.imagePreviews.slice(0, 20).forEach((p: any, idx: number) => {
+                if (typeof p === "string" && !p.startsWith("blob:")) {
+                  restoredPreviews[idx] = p;
+                }
+              });
+              setImagePreviews(restoredPreviews);
+            }
+            if (d.title || d.description || d.category || d.location) {
+              setDraftRestored(true);
+            }
+          }
+        }
+      } catch {
+        // Ignore malformed localStorage drafts
+      }
     }
   }, [pathname, searchParams]);
 
@@ -337,6 +415,7 @@ const PostAd: React.FC = () => {
   const [paySubtotal, setPaySubtotal] = useState(0);
   const [payTax, setPayTax] = useState(0);
   const [createdListingId, setCreatedListingId] = useState<number | null>(null);
+  const [createdListingSlugUrl, setCreatedListingSlugUrl] = useState<string | null>(null);
   const [createdNeedsApproval, setCreatedNeedsApproval] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -475,49 +554,63 @@ const PostAd: React.FC = () => {
       .catch(console.error);
   }, []);
 
+  const resetAllFormFields = () => {
+    setStep(1);
+    setCategory("");
+    setCategoryPath([]);
+    setTemplateConfig({});
+    setDynamicAttributesValues({});
+    setTitle("");
+    setDescription("");
+    setPrice("");
+    setPriceType("amount");
+    setLocation("");
+    setPostalCode("");
+    setLatitude(null);
+    setLongitude(null);
+    setContactEmail("");
+    setContactPhone("");
+    setIncludeEmail(false);
+    setIncludePhone(false);
+    setCondition("New");
+    setCarVIN("");
+    setCarMake("");
+    setCarModel("");
+    setCarYear("");
+    setCarTrim("");
+    setCarMileage("");
+    setCarTransmission("");
+    setCarFuelType("");
+    setCarBodyType("");
+    setCarDrivetrain("");
+    setCarColor("");
+    setCarDoors("");
+    setCarSeatingCapacity("");
+    setCarFeatures([]);
+    setYoutubeLink("");
+    setFacebookLink("");
+    setElectronBrand("");
+    setElectronModel("");
+    setSelectedPlan("free");
+    setImageFiles(Array(20).fill(null));
+    setImagePreviews(Array(20).fill(null));
+    setPostInMultipleCities(false);
+    setSelectedCities([]);
+    setCitySearchQuery("");
+    setSubmitError(null);
+    setPublishedConfirmation(null);
+    setCreatedListingId(null);
+    setCreatedListingSlugUrl(null);
+    publishLockRef.current = false;
+    clearSavedDraft();
+  };
+
   const handleReset = () => {
     showConfirm({
       title: "Clear Form",
       message: "Are you sure you want to clear the entire form? All your progress will be lost.",
       isDestructive: true,
-      onConfirm: () => {
-        setStep(1);
-        setCategory("");
-        setTitle("");
-        setDescription("");
-        setPrice("");
-        setPriceType("amount");
-        setLocation("");
-        setPostalCode("");
-        setContactEmail("");
-        setContactPhone("");
-        setIncludeEmail(false);
-        setIncludePhone(false);
-        setCarVIN("");
-        setCarMake("");
-        setCarModel("");
-        setCarYear("");
-        setCarTrim("");
-        setCarMileage("");
-        setCarTransmission("");
-        setCarFuelType("");
-        setCarBodyType("");
-        setCarDrivetrain("");
-        setCarColor("");
-        setCarDoors("");
-        setCarSeatingCapacity("");
-        setCarFeatures([]);
-        setYoutubeLink("");
-        setFacebookLink("");
-        setElectronBrand("");
-        setElectronModel("");
-        setSelectedPlan("free");
-        setImageFiles(Array(20).fill(null));
-        setImagePreviews(Array(20).fill(null));
-        setPostInMultipleCities(false);
-        setSelectedCities([]);
-        setCitySearchQuery("");
-      }
+      onConfirm: resetAllFormFields,
     });
   };
 
@@ -626,6 +719,99 @@ const PostAd: React.FC = () => {
   }, []);
 
   const editId = searchParams?.get("edit") || null;
+
+  // Rebuild categoryPath & templateConfig if a draft restored `category` before categoriesTree loaded
+  useEffect(() => {
+    if (!editId && category && categoriesTree.length > 0 && categoryPath.length === 0) {
+      const catParts = category.split(" > ").map((c: string) => c.trim());
+      const parsedPath: any[] = [];
+      let currentLevel = categoriesTree;
+      for (const part of catParts) {
+        const matchedCat = currentLevel.find((c: any) => c.CategoryName === part);
+        if (matchedCat) {
+          parsedPath.push(matchedCat);
+          currentLevel = matchedCat.children || [];
+        } else {
+          break;
+        }
+      }
+      if (parsedPath.length > 0) {
+        setCategoryPath(parsedPath);
+        setTemplateConfig(resolveTemplate(parsedPath));
+      }
+    }
+  }, [editId, category, categoriesTree, categoryPath.length]);
+
+  // Persist draft automatically in localStorage so failed submissions or reloads never lose progress
+  useEffect(() => {
+    if (!isAuthReady || isEditMode || editId || publishedConfirmation || !draftHydratedRef.current) {
+      return;
+    }
+    const hasContent = Boolean(
+      category || title.trim() || description.trim() || price.trim() || location.trim() || postalCode.trim()
+    );
+    if (!hasContent) return;
+    try {
+      const persistablePreviews = imagePreviews.map((p) =>
+        typeof p === "string" && !p.startsWith("blob:") && p.length < 250000 ? p : null
+      );
+      localStorage.setItem(
+        POST_AD_DRAFT_KEY,
+        JSON.stringify({
+          step,
+          category,
+          title,
+          description,
+          price,
+          priceType,
+          location,
+          postalCode,
+          latitude,
+          longitude,
+          contactEmail,
+          contactPhone,
+          includeEmail,
+          includePhone,
+          condition,
+          carVIN,
+          carMake,
+          carModel,
+          carYear,
+          carTrim,
+          carMileage,
+          carTransmission,
+          carFuelType,
+          carBodyType,
+          carDrivetrain,
+          carColor,
+          carDoors,
+          carSeatingCapacity,
+          carFeatures,
+          youtubeLink,
+          facebookLink,
+          electronBrand,
+          electronModel,
+          selectedPlan,
+          postInMultipleCities,
+          selectedCities,
+          dynamicAttributesValues,
+          imagePreviews: persistablePreviews,
+          updatedAt: Date.now(),
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    isAuthReady, isEditMode, editId, publishedConfirmation,
+    step, category, title, description, price, priceType, location, postalCode,
+    latitude, longitude, contactEmail, contactPhone, includeEmail, includePhone,
+    condition, carVIN, carMake, carModel, carYear, carTrim, carMileage,
+    carTransmission, carFuelType, carBodyType, carDrivetrain, carColor, carDoors,
+    carSeatingCapacity, carFeatures, youtubeLink, facebookLink, electronBrand,
+    electronModel, selectedPlan, postInMultipleCities, selectedCities,
+    dynamicAttributesValues, imagePreviews
+  ]);
 
   useEffect(() => {
     if (editId && categoriesTree.length > 0) {
@@ -856,12 +1042,23 @@ const PostAd: React.FC = () => {
   };
 
   const handlePublish = async (chosenPlan?: 'free' | 'boost' | 'premium') => {
+    if (publishLockRef.current || isPublishing) return;
+    publishLockRef.current = true;
     setIsPublishing(true);
+    setSubmitError(null);
     const planToUse = chosenPlan || selectedPlan;
+    let succeeded = false;
     try {
       const userStr = localStorage.getItem("user");
       const user = userStr ? JSON.parse(userStr) : null;
-      const userId = user ? user.id : 1;
+      if (!user || !user.id) {
+        const msg = "Your session has expired. Please sign in again — your draft has been saved.";
+        setSubmitError(msg);
+        showAlert(msg, "error");
+        navigate.replace("/login?redirect=%2Fpost-ad");
+        return;
+      }
+      const userId = user.id;
 
       const attrDetails = [];
       for (const [key, val] of Object.entries(dynamicAttributesValues)) {
@@ -924,10 +1121,11 @@ const PostAd: React.FC = () => {
           method: "POST",
           body: formData,
         });
-        const uploadData = await uploadRes.json();
-        if (uploadData.success) {
-          uploadedUrls = uploadData.imageUrls;
+        const uploadData = await uploadRes.json().catch(() => null);
+        if (!uploadRes.ok || !uploadData?.success) {
+          throw new Error(uploadData?.error || uploadData?.message || "Image upload failed. Please try again.");
         }
+        uploadedUrls = uploadData.imageUrls || [];
       }
 
       // 2. Reassemble the final images list
@@ -1004,15 +1202,25 @@ const PostAd: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await response.json();
-      if (data.success) {
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.success) {
+        succeeded = true;
+        clearSavedDraft();
+
         if (isEditMode) {
           showAlert("All saved! Your ad has been updated.", "success");
           const returnTo = searchParams?.get("return_to");
           if (returnTo) {
             navigate.push(returnTo);
           } else {
-            navigate.push("/item/" + editId);
+            navigate.push(
+              getListingUrl({
+                id: editId,
+                title: finalTitle,
+                category: category || "Other",
+                location: payload.location || location,
+              })
+            );
           }
           return;
         }
@@ -1024,14 +1232,23 @@ const PostAd: React.FC = () => {
         );
 
         const isPending = !!(data.needs_approval || data.status === 'pending_approval');
+        const resolvedSlugUrl =
+          data.slug_url ||
+          getListingUrl({
+            id: data.id,
+            title: finalTitle,
+            category: category || "Other",
+            location: payload.location || (selectedCities[0]?.location) || location,
+          });
         setCreatedNeedsApproval(isPending);
+        setCreatedListingId(data.id);
+        setCreatedListingSlugUrl(resolvedSlugUrl);
 
         // Check if there are any charges (Paid Plan or Individual Add-ons)
         const grandTotal = getGrandTotal();
         const hasCharges = grandTotal.subtotal > 0;
 
         if (hasCharges) {
-          setCreatedListingId(data.id);
           setPayPayload({
             listing_id: data.id,
             user_id: userId,
@@ -1049,24 +1266,40 @@ const PostAd: React.FC = () => {
           setPayTax(grandTotal.tax);
           setPayAmount(grandTotal.total);
           setIsPayModalOpen(true);
-        } else if (isPending) {
-          showAlert(
-            "Ad submitted! We'll review it and let you know once it's live.",
-            "info"
-          );
-          navigate.push("/profile");
         } else {
-          showAlert("Your ad is now published and live on HitAds!", "success");
-          navigate.push("/item/" + data.id);
+          const confirmMsg = isPending
+            ? "Ad submitted! We'll review it and let you know once it's live."
+            : "Your ad is now published and live on HitAds!";
+          showAlert(confirmMsg, isPending ? "info" : "success");
+          setPublishedConfirmation({
+            id: data.id,
+            slugUrl: resolvedSlugUrl,
+            title: finalTitle,
+            category: category || "Other",
+            price: payload.price,
+            priceType: priceType,
+            location: payload.location || selectedCities[0]?.location || location || "Canada",
+            status: isPending ? "pending_approval" : "active",
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       } else {
-        showAlert("Failed to publish", "error");
+        const errMessage =
+          data?.error || data?.message || `Submission failed (HTTP ${response.status}). Please try again.`;
+        setSubmitError(errMessage);
+        showAlert(`${errMessage} Your draft has been preserved.`, "error");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      showAlert("Error publishing", "error");
+      const errMessage =
+        err?.message || "A network or server error occurred while publishing. Please try again.";
+      setSubmitError(errMessage);
+      showAlert(`${errMessage} Your draft has been preserved.`, "error");
     } finally {
       setIsPublishing(false);
+      if (!succeeded) {
+        publishLockRef.current = false;
+      }
     }
   };
 
@@ -1106,39 +1339,171 @@ const PostAd: React.FC = () => {
 
   const handlePaymentSuccess = (receiptId: string) => {
     setIsPayModalOpen(false);
-    if (createdNeedsApproval) {
-      showAlert(
-        "You're all set! Payment was successful and your ad has been submitted for review.",
-        "success"
-      );
-      navigate.push("/profile");
+    clearSavedDraft();
+    const targetUrl = createdListingSlugUrl || (createdListingId ? `/item/${createdListingId}` : "/profile");
+    const msg = createdNeedsApproval
+      ? "You're all set! Payment was successful and your ad has been submitted for review."
+      : "You're all set! Your payment was successful and your ad is promoted.";
+    showAlert(msg, "success");
+    if (createdListingId) {
+      setPublishedConfirmation({
+        id: createdListingId,
+        slugUrl: targetUrl,
+        title: title || `${category.split(" > ").pop() || "New"} Listing`,
+        category: category || "Other",
+        price: priceType === "amount" ? (parseFloat(price) || 0) : 0,
+        priceType,
+        location: location || selectedCities[0]?.location || "Canada",
+        status: createdNeedsApproval ? "pending_approval" : "active",
+        paymentReceiptId: receiptId,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      showAlert(
-        "You're all set! Your payment was successful and your ad is promoted.",
-        "success"
-      );
-      navigate.push("/item/" + createdListingId);
+      navigate.push(targetUrl);
     }
   };
 
   const handlePaymentCancel = () => {
     setIsPayModalOpen(false);
-    if (createdNeedsApproval) {
-      showAlert(
-        "Payment was not completed. Your ad has been submitted for review, but promotions were not applied.",
-        "info"
-      );
-      navigate.push("/profile");
+    clearSavedDraft();
+    const targetUrl = createdListingSlugUrl || (createdListingId ? `/item/${createdListingId}` : "/profile");
+    const note = createdNeedsApproval
+      ? "Payment was not completed. Your ad has been submitted for review, and you can add promotions anytime from your profile."
+      : "Payment was not completed. Your ad was created without promotions, and you can promote it anytime from your profile.";
+    showAlert(note, "info");
+    if (createdListingId) {
+      setPublishedConfirmation({
+        id: createdListingId,
+        slugUrl: targetUrl,
+        title: title || `${category.split(" > ").pop() || "New"} Listing`,
+        category: category || "Other",
+        price: priceType === "amount" ? (parseFloat(price) || 0) : 0,
+        priceType,
+        location: location || selectedCities[0]?.location || "Canada",
+        status: createdNeedsApproval ? "pending_approval" : "active",
+        paymentNote: note,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      showAlert(
-        "Payment was not completed. Your ad is created, but promotions were not applied. You can promote it anytime from your profile.",
-        "info"
-      );
-      navigate.push("/item/" + createdListingId);
+      navigate.push(targetUrl);
     }
   };
+
+  if (!isAuthReady) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-12 text-center">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-sm font-bold text-slate-500">Checking your account...</p>
+      </div>
+    );
+  }
+
+  if (publishedConfirmation) {
+    const isPending = publishedConfirmation.status === "pending_approval";
+    return (
+      <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 lg:py-20" data-testid="ad-published-confirmation" role="status">
+        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl shadow-slate-200/60 p-8 sm:p-12 text-center space-y-8">
+          <div className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center ${isPending ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"}`}>
+            <span className="material-icons" style={{ fontSize: "44px" }}>
+              {isPending ? "schedule" : "check_circle"}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <span className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${isPending ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
+              <span className="material-icons text-sm">{isPending ? "hourglass_top" : "verified"}</span>
+              {isPending ? "Submitted for Review" : "Published & Live"}
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {isPending ? "Your Ad Has Been Submitted!" : "Your Ad Is Live on HitAds!"}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl mx-auto leading-relaxed">
+              {isPending
+                ? "Your listing has been saved and sent to our moderation team. We'll notify you as soon as it is approved and visible to buyers."
+                : "Great job! Your listing is now published and buyers across Canada can view it and contact you right away."}
+            </p>
+            {publishedConfirmation.paymentNote && (
+              <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 max-w-lg mx-auto">
+                {publishedConfirmation.paymentNote}
+              </p>
+            )}
+          </div>
+
+          <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-6 text-left grid sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ad Title</p>
+              <p className="font-bold text-slate-900 mt-0.5">{publishedConfirmation.title}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Reference ID</p>
+              <p className="font-bold text-slate-900 mt-0.5">#{publishedConfirmation.id}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Category</p>
+              <p className="font-bold text-slate-700 mt-0.5">{publishedConfirmation.category}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Price</p>
+              <p className="font-bold text-primary mt-0.5">{formatPrice(publishedConfirmation.price, publishedConfirmation.priceType)}</p>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Location</p>
+              <p className="font-bold text-slate-700 mt-0.5">{publishedConfirmation.location}</p>
+            </div>
+            {publishedConfirmation.paymentReceiptId && (
+              <div className="sm:col-span-2">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Payment Receipt</p>
+                <p className="font-mono text-xs font-bold text-emerald-700 mt-0.5">{publishedConfirmation.paymentReceiptId}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href={publishedConfirmation.slugUrl}
+              className="bg-primary hover:bg-primary-hover text-white font-black px-7 py-4 rounded-2xl text-xs uppercase tracking-widest shadow-lg shadow-primary/25 transition-all inline-flex items-center gap-2"
+            >
+              <span className="material-icons text-base">visibility</span>
+              View Your Ad
+            </Link>
+            <Link
+              href="/profile"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-black px-7 py-4 rounded-2xl text-xs uppercase tracking-widest transition-all inline-flex items-center gap-2"
+            >
+              <span className="material-icons text-base">inventory_2</span>
+              Manage My Ads
+            </Link>
+            <button
+              type="button"
+              onClick={resetAllFormFields}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-black px-7 py-4 rounded-2xl text-xs uppercase tracking-widest transition-all inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span className="material-icons text-base">add_circle_outline</span>
+              Post Another Ad
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 lg:py-10">
+      {draftRestored && !isEditMode && (
+        <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-800 px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+          <div className="flex items-center gap-2">
+            <span className="material-icons text-base text-blue-600">restore</span>
+            <span>Your saved ad draft has been restored so you can continue where you left off.</span>
+          </div>
+          <button
+            type="button"
+            onClick={resetAllFormFields}
+            className="text-blue-700 hover:underline font-black uppercase tracking-wider cursor-pointer"
+          >
+            Discard Draft
+          </button>
+        </div>
+      )}
       {/* Top Title & Quick Actions Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
         <div>
@@ -3158,6 +3523,23 @@ const PostAd: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {/* Inline Error Banner (preserves draft) */}
+              {submitError && (
+                <div
+                  role="alert"
+                  data-testid="post-ad-submit-error"
+                  className="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-2xl flex items-start gap-3 text-sm font-bold"
+                >
+                  <span className="material-icons text-red-500 mt-0.5">error_outline</span>
+                  <div className="space-y-1">
+                    <p>{submitError}</p>
+                    <p className="text-xs font-medium text-red-600">
+                      Your draft and uploaded details have been preserved. Fix any issue above and click publish again.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Bottom Actions */}
               <div className="pt-6 border-t border-slate-100 flex justify-between items-center">

@@ -3,7 +3,8 @@ import {
   getExpandedKeywordsForCity, 
   normalizeString, 
   extractCityName as extractCityNameLib, 
-  isLocationMatch as isLocationMatchLib 
+  isLocationMatch as isLocationMatchLib,
+  isAllLocationsValue as isAllLocationsValueLib
 } from './lib/canadianLocations';
 
 export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -28,6 +29,10 @@ export const isLocationMatch = (
   targetLocation: string | null | undefined
 ): boolean => {
   return isLocationMatchLib(adLocation, targetLocation);
+};
+
+export const isAllLocationsValue = (val: string | null | undefined): boolean => {
+  return isAllLocationsValueLib(val);
 };
 
 // Comprehensive Canadian major cities and their sub-cities / boroughs / regions across all 10 provinces

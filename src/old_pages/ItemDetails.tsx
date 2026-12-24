@@ -16,8 +16,13 @@ function getYouTubeEmbedUrl(url: string): string | null {
   return null;
 }
 
-const ItemDetails: React.FC = () => {
-  const { id } = useParams();
+interface ItemDetailsProps {
+  listingId?: string;
+}
+
+const ItemDetails: React.FC<ItemDetailsProps> = ({ listingId }) => {
+  const params = useParams();
+  const id = listingId || (Array.isArray(params?.id) ? params.id[0] : params?.id);
   const [listing, setListing] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -31,6 +36,11 @@ const ItemDetails: React.FC = () => {
   const [mapHeight, setMapHeight] = useState('200px');
 
   useEffect(() => {
+    if (!id) {
+      setLoading(false);
+      setErrorMsg('Listing not found.');
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
 
@@ -113,7 +123,7 @@ const ItemDetails: React.FC = () => {
       <nav className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
         <Link href="/" className="hover:text-primary">Home</Link>
         <span className="material-icons text-xs">chevron_right</span>
-        <Link href="/search" className="hover:text-primary">{listing.category}</Link>
+        <Link href={`/search?cat=${encodeURIComponent((listing.category || '').split(' > ')[0] || '')}`} className="hover:text-primary">{listing.category}</Link>
         <span className="material-icons text-xs">chevron_right</span>
         <span className="text-slate-900 truncate max-w-[160px]">{listing.title}</span>
       </nav>
