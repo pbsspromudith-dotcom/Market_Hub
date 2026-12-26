@@ -92,7 +92,12 @@ const Layout: React.FC<LayoutProps> = ({
             instagram: data.settings.social_instagram || "https://www.instagram.com/hitads.ca?igsh=bnVlaG5maWRvMHdx",
           });
           if (data.settings.footer_copyright_text) {
-            setFooterText(data.settings.footer_copyright_text);
+            const rawFooter = String(data.settings.footer_copyright_text).trim();
+            // Never render pasted <script>/<noscript>/<iframe> HTML tags visibly in the footer
+            const containsTagCode = /<\s*(script|noscript|iframe|style|meta|link)\b/i.test(rawFooter);
+            if (rawFooter && !containsTagCode) {
+              setFooterText(rawFooter);
+            }
           }
         }
       })

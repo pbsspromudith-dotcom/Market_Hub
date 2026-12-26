@@ -57,12 +57,29 @@ export default function RootLayout({
         {/* Preconnect to Google Fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Google Tag Manager (GTM-N6N7F2XC) - invisible head script */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  'gtm.start': new Date().getTime(),
+  event: 'gtm.js'
+});`,
+          }}
+        />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N6N7F2XC" />
       </head>
       <body className={`min-h-full flex flex-col bg-background-light text-slate-900 ${inter.variable} ${manrope.variable} ${inter.className}`}>
-        {/* Google Tag Manager (noscript) */}
+        {/* Google Tag Manager (noscript) - invisible fallback */}
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-P9WWQ4H7"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-N6N7F2XC"
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}

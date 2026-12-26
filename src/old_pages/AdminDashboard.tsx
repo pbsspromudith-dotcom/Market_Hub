@@ -3914,6 +3914,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialRole, initialNam
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-primary focus:border-primary text-sm font-medium"
                     placeholder="© 2026 HitAds.ca — Post free ads, sell fast, buy local, and connect with buyers and sellers across Canada."
                   />
+                  <p className="text-[11px] text-slate-400 font-medium mt-1.5 px-1">
+                    Visible plain text only. Do not paste &lt;script&gt; or GTM tags here — add tracking IDs in SEO Settings instead.
+                  </p>
                 </div>
               </div>
             </div>
