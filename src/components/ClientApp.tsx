@@ -5,6 +5,7 @@ import Layout from './Layout';
 import dynamic from 'next/dynamic';
 import { UIProvider } from './UIProvider';
 import { usePathname } from 'next/navigation';
+import { supabaseBrowser } from '@/lib/supabaseBrowser';
 
 const LocationPrompt = dynamic(() => import('./LocationPrompt'), { ssr: false });
 const ChatBot = dynamic(() => import('./ChatBot'), { ssr: false });
@@ -58,6 +59,7 @@ export default function ClientApp({ children }: { children: React.ReactNode }) {
       setIsLoggedIn(false);
       setIsAdmin(false);
       window.dispatchEvent(new Event('auth_updated'));
+      supabaseBrowser.auth.signOut().catch(() => {});
       fetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {});
     }
   };

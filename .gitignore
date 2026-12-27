@@ -36,4 +36,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local env & OAuth secret files
+.env.local
+.env.*.local
+client_secret_*.json
+
 /src/generated/prisma

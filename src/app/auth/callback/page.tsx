@@ -26,6 +26,42 @@ function AuthCallbackContent() {
   useEffect(() => {
     let cancelled = false;
 
+    const finishLogin = (
+      user: Record<string, any>,
+      isNewUser: boolean,
+      provider: string
+    ) => {
+      const userRole = user.role
+        ? String(user.role).trim().toLowerCase()
+        : '';
+      const isUserAdmin = userRole === 'admin';
+
+      localStorage.setItem(
+        'user',
+        JSON.stringify({ ...user, isAdmin: isUserAdmin })
+      );
+      window.dispatchEvent(new Event('auth_updated'));
+
+      if (isNewUser) {
+        trackUserRegistration(provider || 'social');
+      }
+
+      const redirectFromQuery = searchParams?.get('redirect');
+      const redirectFromSession =
+        typeof window !== 'undefined'
+          ? sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY)
+          : null;
+      const destination = getSafeRedirectPath(redirectFromQuery || redirectFromSession);
+
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+      }
+
+      if (!cancelled) {
+        router.replace(destination);
+      }
+    };
+
     const completeSocialLogin = async () => {
       try {
         const providerError =
@@ -34,19 +70,46 @@ function AuthCallbackContent() {
           throw new Error(providerError);
         }
 
+        const providerParam = searchParams?.get('provider');
+
+        // Direct Google OAuth callback already set the httpOnly JWT session cookie
+        if (providerParam === 'google') {
+          if (!cancelled) setStatusMessage('Syncing your HitAds account...');
+
+          const meRes = await fetch('/api/auth/me', {
+            method: 'GET',
+            credentials: 'include',
+            cache: 'no-store',
+          });
+          const meData = await meRes.json().catch(() => null);
+
+          if (!meRes.ok || !meData?.success || !meData?.user) {
+            throw new Error(
+              meData?.message || 'Could not verify your Google sign-in session. Please try again.'
+            );
+          }
+
+          finishLogin(meData.user, searchParams?.get('new') === '1', 'google');
+          return;
+        }
+
+        // Supabase OAuth flow (e.g. Facebook): check getSession first so we don't double-exchange PKCE codes
         const code = searchParams?.get('code');
         let accessToken: string | undefined;
 
-        if (code) {
-          const { data, error } = await supabaseBrowser.auth.exchangeCodeForSession(code);
-          if (error) throw error;
-          accessToken = data.session?.access_token;
-        }
+        const initialSession = await supabaseBrowser.auth.getSession();
+        accessToken = initialSession.data.session?.access_token;
 
-        if (!accessToken) {
-          const { data, error } = await supabaseBrowser.auth.getSession();
-          if (error) throw error;
-          accessToken = data.session?.access_token;
+        if (!accessToken && code) {
+          const { data, error } = await supabaseBrowser.auth.exchangeCodeForSession(code);
+          if (error) {
+            // detectSessionInUrl may have already consumed the code in parallel; re-check session
+            const retrySession = await supabaseBrowser.auth.getSession();
+            accessToken = retrySession.data.session?.access_token;
+            if (!accessToken) throw error;
+          } else {
+            accessToken = data.session?.access_token;
+          }
         }
 
         if (!accessToken && typeof window !== 'undefined' && window.location.hash) {
@@ -71,35 +134,7 @@ function AuthCallbackContent() {
           throw new Error(data?.message || 'Unable to sign in with your social account.');
         }
 
-        const userRole = data.user.role
-          ? String(data.user.role).trim().toLowerCase()
-          : '';
-        const isUserAdmin = userRole === 'admin';
-
-        localStorage.setItem(
-          'user',
-          JSON.stringify({ ...data.user, isAdmin: isUserAdmin })
-        );
-        window.dispatchEvent(new Event('auth_updated'));
-
-        if (data.isNewUser) {
-          trackUserRegistration(data.provider || 'social');
-        }
-
-        const redirectFromQuery = searchParams?.get('redirect');
-        const redirectFromSession =
-          typeof window !== 'undefined'
-            ? sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY)
-            : null;
-        const destination = getSafeRedirectPath(redirectFromQuery || redirectFromSession);
-
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
-        }
-
-        if (!cancelled) {
-          router.replace(destination);
-        }
+        finishLogin(data.user, Boolean(data.isNewUser), data.provider || 'social');
       } catch (err: any) {
         console.error('OAuth callback error:', err);
         if (!cancelled) {

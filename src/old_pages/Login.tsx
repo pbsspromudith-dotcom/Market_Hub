@@ -87,6 +87,21 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     setSocialLoading(provider);
 
     try {
+      const destination = resolvePostLoginDestination();
+      if (typeof window !== "undefined" && destination !== "/") {
+        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, destination);
+      }
+
+      // Direct Google OAuth 2.0 via Next.js API route (no Supabase provider dependency)
+      if (provider === "google") {
+        const googleStartUrl =
+          destination !== "/"
+            ? `/api/auth/google?redirect=${encodeURIComponent(destination)}`
+            : "/api/auth/google";
+        window.location.href = googleStartUrl;
+        return;
+      }
+
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -98,7 +113,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         if (settingsRes?.ok) {
           const settings = await settingsRes.json().catch(() => null);
           if (settings?.external && settings.external[provider] === false) {
-            const label = provider === "google" ? "Google" : "Facebook";
+            const label = "Facebook";
             setError(
               `${label} sign-in is not enabled in Supabase Auth yet. Please enable the ${label} provider in your Supabase Dashboard (Authentication → Providers) or sign in with email.`
             );
@@ -106,11 +121,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             return;
           }
         }
-      }
-
-      const destination = resolvePostLoginDestination();
-      if (typeof window !== "undefined" && destination !== "/") {
-        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, destination);
       }
 
       const callbackUrl =
