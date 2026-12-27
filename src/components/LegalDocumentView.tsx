@@ -99,7 +99,7 @@ export default function LegalDocumentView({ mode, sections }: LegalDocumentViewP
           </aside>
 
           {/* Main Legal Content */}
-          <main className="flex-1 bg-white rounded-[2.5rem] p-8 sm:p-12 md:p-16 shadow-xl shadow-slate-200/40 border border-slate-100">
+          <article className="flex-1 bg-white rounded-[2.5rem] p-8 sm:p-12 md:p-16 shadow-xl shadow-slate-200/40 border border-slate-100">
             {/* Preamble / Introduction */}
             <div className="p-6 md:p-8 rounded-3xl bg-slate-50 border border-slate-200/80 mb-12">
               <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
@@ -226,7 +226,7 @@ export default function LegalDocumentView({ mode, sections }: LegalDocumentViewP
                 </Link>
               </div>
             </div>
-          </main>
+          </article>
         </div>
       </div>
     </div>
