@@ -746,7 +746,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           </Link>{" "}
           <br /> and{" "}
           <Link
-            href="/terms#privacy"
+            href="/privacy"
             target="_blank"
             rel="noopener noreferrer"
             className="text-slate-600 hover:text-primary underline transition-colors"

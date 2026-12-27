@@ -818,7 +818,7 @@ const Layout: React.FC<LayoutProps> = ({
 
                   <li>
                     <Link
-                      href="/terms?tab=privacy"
+                      href="/privacy"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -836,7 +836,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/terms?tab=privacy#privacy-collect"
+                      href="/privacy#privacy-cookies"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
