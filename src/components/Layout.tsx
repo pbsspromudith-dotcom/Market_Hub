@@ -803,9 +803,7 @@ const Layout: React.FC<LayoutProps> = ({
                     Legal
                   </h4>
                 </button>
-                <ul
-                  className={`space-y-3 overflow-hidden transition-all duration-300 ${expandedFooter === "legal" ? "max-h-[500px] opacity-100 pt-4" : "max-h-0 opacity-0 sm:max-h-[500px] sm:opacity-100 sm:pt-0"}`}
-                >
+                <ul className="space-y-3 pt-4 sm:pt-0">
                   <li>
                     <Link
                       href="/terms"
@@ -1083,6 +1081,23 @@ const Layout: React.FC<LayoutProps> = ({
             <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="text-[10px] font-black text-slate-400 lowercase">
                 {footerText}
+              </div>
+              <div className="flex items-center gap-4 text-xs font-bold text-slate-500">
+                <Link
+                  href="/privacy"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="hover:text-primary underline-offset-4 hover:underline transition-colors"
+                >
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">•</span>
+                <Link
+                  href="/terms"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="hover:text-primary underline-offset-4 hover:underline transition-colors"
+                >
+                  Terms of Service
+                </Link>
               </div>
             </div>
           </div>

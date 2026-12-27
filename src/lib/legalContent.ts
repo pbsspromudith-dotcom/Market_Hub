@@ -116,170 +116,188 @@ export const TERMS_SECTIONS: LegalSection[] = [
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
-    id: 'privacy-collect',
+    id: 'privacy-google-accessed',
     num: '1',
-    title: 'What Personal Information We Collect',
+    title: 'Google User Data Accessed by HitAds.ca',
     content: [
-      'We collect only the personal information necessary to provide, secure, and improve the HitAds.ca classifieds marketplace.',
+      'HitAds.ca (owned and operated by Global Canadian Media House Incorporated) offers optional “Sign in with Google” authentication via Google OAuth 2.0 so users can quickly register and log in to their HitAds.ca marketplace account.',
+      'When you choose to sign in with Google, HitAds.ca requests only three non-sensitive, basic identity scopes: openid, https://www.googleapis.com/auth/userinfo.email, and https://www.googleapis.com/auth/userinfo.profile. Through these scopes, HitAds.ca accesses only the following Google user data:',
     ],
     items: [
       {
-        label: 'Account & Registration Information',
-        text: 'When you register for a HitAds.ca account, we collect your full name, email address, encrypted password (for email sign-up), optional phone number, and profile avatar.',
+        label: 'Verified Email Address (email)',
+        text: 'Your primary Google email address and its email verification status from Google.',
       },
       {
-        label: 'Google Sign-In (Google User Data)',
-        text: 'If you choose to sign in with your Google Account via Google OAuth 2.0, we request only basic sign-in scopes (openid, email, and profile). From Google, we receive your display name, verified email address, and Google profile picture URL. We never request or receive your Google password, Gmail messages, Google Drive files, Contacts, Calendar, or any other private Google account data.',
+        label: 'Basic Profile Name (name)',
+        text: 'Your Google display name (full name or given/family name).',
       },
       {
-        label: 'Classified Listings & Messages',
-        text: 'When you post an ad or contact a buyer/seller, we collect listing details (title, description, category, price, location/postal code, photos, optional contact email/phone, and external links) as well as messages exchanged through HitAds.ca.',
+        label: 'Google Profile Picture URL (picture)',
+        text: 'The public URL of your Google profile avatar image, if available.',
       },
       {
-        label: 'Payment & Promotion Records',
-        text: 'When you purchase optional listing promotions (such as Featured, Top Ad, Urgent, or Gallery placements), payments are processed securely by PayPal. We store only transaction metadata (receipt/order ID, amount, status, and promotion details) and never collect or store your credit card or bank account numbers.',
+        label: 'Google OpenID Subject Identifier (openid / sub)',
+        text: 'Used solely during the OAuth 2.0 handshake to authenticate your sign-in session.',
       },
-      {
-        label: 'Automatically Collected Technical Data',
-        text: 'When you browse HitAds.ca, our servers and security tools automatically collect standard technical data such as IP address, browser type, device information, referring URLs, approximate city/region location, and page view metrics.',
-      },
+    ],
+    bullets: [
+      'HitAds.ca NEVER requests or accesses your Google password.',
+      'HitAds.ca NEVER requests sensitive or restricted Google API scopes and does NOT access your Gmail messages, Google Drive, Google Calendar, Google Contacts, Google Photos, YouTube, or any other Google Workspace data.',
     ],
   },
   {
-    id: 'privacy-use',
+    id: 'privacy-google-usage',
     num: '2',
-    title: 'How We Use Your Information',
+    title: 'How HitAds.ca Uses Google User Data',
     content: [
-      'We use your personal information—including data received via Google Sign-In—solely for the following purposes:',
+      'HitAds.ca uses Google user data strictly and exclusively to provide and improve HitAds.ca’s core account authentication and marketplace user profile functionality:',
     ],
     bullets: [
-      'Authenticate your identity, create or link your HitAds.ca account, verify your email address, and maintain your active login session.',
-      'Display your profile name, optional avatar, and published classified listings so buyers and sellers can connect.',
-      'Deliver optional listing promotions, generate invoices/receipts, and provide customer support.',
-      'Detect, prevent, and investigate fraud, spam, unauthorized access, and violations of our Terms of Service (including bot protection via Google reCAPTCHA).',
-      'Send essential transactional notifications (such as email verification, password resets, listing approval status, or buyer inquiries) and optional updates where you have opted in.',
-      'Maintain, troubleshoot, and improve the performance and reliability of HitAds.ca.',
+      'Account Authentication & Creation: Your verified Google email address is used to create your HitAds.ca account or match your existing HitAds.ca account so you can securely sign in without creating a separate password.',
+      'Automatic Email Verification: Because Google confirms that your email address is verified, HitAds.ca marks your HitAds.ca account email as verified so you can immediately post classified ads and message buyers or sellers.',
+      'Profile Display: Your Google display name and optional Google profile picture URL are used to populate your HitAds.ca account profile (you can edit or remove your name and avatar anytime in Profile Settings).',
+      'Essential Account Security & Session Management: Your account identity is used to issue a secure HitAds.ca login session cookie so you stay signed in while managing your listings.',
+    ],
+    items: [
+      {
+        label: 'Strict Purpose Limitation (Limited Use)',
+        text: 'HitAds.ca NEVER uses Google user data for targeted advertising, personalized ads, marketing newsletters, creditworthiness evaluation, data brokerage, or training generalized artificial intelligence (AI) or machine learning (ML) models. HitAds.ca’s use and transfer of information received from Google APIs strictly adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
+      },
     ],
   },
   {
-    id: 'privacy-google-data',
+    id: 'privacy-google-sharing',
     num: '3',
-    title: 'Google User Data & Limited Use Compliance',
+    title: 'Sharing, Transfer, and Disclosure of Google User Data',
     content: [
-      'HitAds.ca’s use and transfer of information received from Google APIs strictly adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
-      'Specifically, with respect to information obtained from Google Sign-In (your name, verified email address, and profile picture URL):',
+      'HitAds.ca does NOT sell, rent, trade, or transfer Google user data to third parties for advertising, marketing, analytics, payment processing, or any purpose other than providing HitAds.ca’s core account authentication functionality.',
+      'Google user data is disclosed or transferred ONLY in the following strictly limited situations:',
+    ],
+    items: [
+      {
+        label: 'Cloud Database & Hosting Infrastructure (Sole Processor)',
+        text: 'Your HitAds.ca account record (name, verified email address, and optional profile avatar URL) is stored in our managed PostgreSQL database hosted on Supabase and served via our secure web hosting infrastructure solely to store your account and authenticate logins. Infrastructure providers are contractually prohibited from using this data for any independent purpose.',
+      },
+      {
+        label: 'User-Initiated Public Listings (Only If You Post an Ad)',
+        text: 'If you choose to publish a public classified ad on HitAds.ca, your display name and profile avatar appear on your listing so local Canadian buyers can identify the seller. Your email address is NOT publicly shown unless you explicitly enter it into a listing’s optional contact email field.',
+      },
+      {
+        label: 'Legal Compliance & Security Protection',
+        text: 'We may disclose Google user data only if strictly required to comply with applicable Canadian or federal law, a valid court order, or to investigate and prevent fraud or security threats.',
+      },
+      {
+        label: 'No Unrelated Third-Party Transfers',
+        text: 'Google user data is NEVER transferred to Google AdSense, advertising networks, data brokers, PayPal, or third-party AI/ML tools. In the event of a corporate merger or acquisition, any transferred Google user data remains strictly bound by Google API Services Limited Use rules, and users will be notified in advance with the option to delete their data.',
+      },
+    ],
+  },
+  {
+    id: 'privacy-google-security',
+    num: '4',
+    title: 'Data Protection & Security Mechanisms for Sensitive and Google User Data',
+    content: [
+      'HitAds.ca protects all personal and Google user data using layered technical and administrative security controls:',
     ],
     bullets: [
-      'Purpose Limitation: We use Google user data exclusively to authenticate your HitAds.ca account, verify your email address, and populate your HitAds.ca profile.',
-      'No Sale or Advertising Use: We never sell, rent, or transfer Google user data to data brokers, advertisers, or third parties for targeted advertising or marketing.',
-      'No AI/ML Model Training: We do not use Google user data to train generalized artificial intelligence or machine learning models.',
-      'Minimal Human Access: HitAds.ca personnel do not read or access your Google account data except when strictly necessary for user-requested support, security investigations, or compliance with applicable law.',
-      'Revoking Access: You may disconnect HitAds.ca from your Google Account at any time through your Google Account Permissions settings (myaccount.google.com/permissions).',
+      'Encryption in Transit: All communications between your browser, HitAds.ca servers, Google OAuth 2.0 endpoints, and our database are encrypted using HTTPS / TLS 1.2+.',
+      'Encryption at Rest: User account records stored in our PostgreSQL database (Supabase) are protected with AES-256 encryption at rest and strict network access controls.',
+      'OAuth 2.0 PKCE (S256) & CSRF Protection: Every Google Sign-In flow enforces Proof Key for Code Exchange (PKCE with SHA-256) and cryptographically random, JWT-signed CSRF state tokens stored in short-lived (10-minute) httpOnly, Secure, SameSite=Lax cookies.',
+      'No Storage of Google OAuth Tokens: Authorization code exchange happens exclusively server-to-server using our protected server credentials. Google OAuth access tokens are used once in memory to retrieve your verified profile and are immediately discarded—never stored in our database and never exposed to browser JavaScript.',
+      'Secure Session Cookies & Access Controls: HitAds.ca sessions use signed httpOnly, Secure, SameSite=Lax JWT cookies, salted bcrypt hashing (cost factor 12) for account password hashes, role-based access control (RBAC), and least-privilege administrative access.',
+    ],
+  },
+  {
+    id: 'privacy-google-retention',
+    num: '5',
+    title: 'Data Retention, Revocation, and Deletion of Google User Data',
+    content: [
+      'HitAds.ca retains personal and Google user data only for as long as necessary to maintain your active HitAds.ca account and deliver the marketplace services you request:',
+    ],
+    items: [
+      {
+        label: 'Retention Period',
+        text: 'Google OAuth access tokens are discarded immediately after sign-in (0 days retention). Your HitAds.ca user profile fields imported from Google (display name, verified email address, and optional avatar URL) are retained only while your HitAds.ca account remains active.',
+      },
+      {
+        label: 'How to Revoke Google Sign-In Access Anytime',
+        text: 'You can revoke HitAds.ca’s access to your Google Account at any time by visiting your Google Account Permissions page at https://myaccount.google.com/permissions, selecting HitAds.ca, and clicking Remove Access.',
+      },
+      {
+        label: 'How to Request Complete Data & Account Deletion',
+        text: 'You can request permanent deletion of your HitAds.ca account and all associated Google user data (display name, email address, profile picture URL, listings, and messages) at any time by emailing customerservice@hitads.ca from your registered email address with the subject “Data Deletion Request”. After verifying ownership, we permanently erase your data from our active production database within 7 business days (and from encrypted backups within at most 30 days), except where minimal invoice records must be retained by Canadian tax law.',
+      },
+      {
+        label: 'Access and Correction Rights',
+        text: 'In accordance with Canada’s Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable privacy laws, you can view, edit, or update your profile information anytime in your HitAds.ca Account Settings or request a copy of your personal data by emailing customerservice@hitads.ca.',
+      },
+    ],
+  },
+  {
+    id: 'privacy-other-data',
+    num: '6',
+    title: 'Other Information Collected When You Use HitAds.ca (Non-Google Data)',
+    content: [
+      'Separate from Google Sign-In, when you actively use other features of the HitAds.ca classifieds marketplace, we collect only the information you provide for those specific features:',
+    ],
+    items: [
+      {
+        label: 'Direct Email Registration',
+        text: 'If you register directly with email and password instead of Google Sign-In, we collect your name, email address, and a securely hashed password.',
+      },
+      {
+        label: 'Classified Ad Listings & Buyer-Seller Messages',
+        text: 'When you post a classified ad or message a seller, we store your listing title, description, category, price, location/postal code, uploaded listing photos, optional contact phone/email you enter, and message history.',
+      },
+      {
+        label: 'Optional Paid Listing Promotions (PayPal)',
+        text: 'If you choose to purchase optional listing promotions (such as Featured, Top Ad, or Urgent badges), checkout is processed directly by PayPal. HitAds.ca stores only the PayPal order/receipt ID, promotion selection, and payment status—never your credit card or banking numbers.',
+      },
+      {
+        label: 'Standard Server Logs & Security (reCAPTCHA)',
+        text: 'Our web servers automatically record standard technical logs (IP address, browser type, request timestamps) for security and uptime monitoring. Login, registration, and contact forms use Google reCAPTCHA to block automated spam and bots.',
+      },
     ],
   },
   {
     id: 'privacy-cookies',
-    num: '4',
-    title: 'Cookies & Similar Technologies',
-    content: [
-      'We use essential and functional cookies to operate HitAds.ca securely:',
-    ],
-    items: [
-      {
-        label: 'Authentication & Security Cookies',
-        text: 'We use httpOnly, Secure, SameSite session cookies (such as our JWT session token and temporary OAuth PKCE/state verification cookie during Google Sign-In) to keep you logged in and protect against cross-site request forgery (CSRF).',
-      },
-      {
-        label: 'Bot & Spam Protection',
-        text: 'We use Google reCAPTCHA on login, registration, and contact forms to protect users from automated abuse.',
-      },
-      {
-        label: 'Google Analytics, Tag Manager & Google AdSense',
-        text: 'HitAds.ca uses Google Tag Manager, Google Ads conversion tracking, and Google AdSense to measure site performance and display relevant advertisements on marketplace pages. Third-party vendors, including Google, may use cookies to serve ads based on your prior visits to HitAds.ca or other websites. You can opt out of personalized advertising anytime through Google Ads Settings (https://adssettings.google.com). Note: Data received from Google Sign-In OAuth scopes (openid, email, profile) is strictly separated and is NEVER used for advertising, remarketing, or ad personalization.',
-      },
-      {
-        label: 'Preferences & Cookie Controls',
-        text: 'We may store your selected city/location preferences in browser storage to surface nearby Canadian listings. You can control or delete cookies through your browser settings, though disabling essential cookies may prevent you from signing in.',
-      },
-    ],
-  },
-  {
-    id: 'privacy-sharing',
-    num: '5',
-    title: 'Sharing Information with Third Parties',
-    content: [
-      'We do not sell your personal information. We share personal data only in the limited circumstances necessary to operate the Platform or comply with law:',
-    ],
-    items: [
-      {
-        label: 'Essential Service Providers',
-        text: 'We use trusted infrastructure and service providers strictly to operate HitAds.ca—such as cloud hosting and PostgreSQL database infrastructure (Supabase), payment processing (PayPal), anti-spam protection (Google reCAPTCHA), and transactional email delivery. These providers are only permitted to process data on our behalf to deliver our Services.',
-      },
-      {
-        label: 'Public Classified Listings',
-        text: 'Information you intentionally include in a public ad listing (such as title, description, photos, city/region, seller name, and any contact phone/email you choose to publish) is visible to other HitAds.ca visitors.',
-      },
-      {
-        label: 'Legal Obligations & Safety',
-        text: 'We may disclose information if required by Canadian or applicable law, court order, or valid legal process, or when necessary to protect the rights, property, or safety of HitAds.ca, our users, or the public.',
-      },
-      {
-        label: 'Business Transfers',
-        text: 'In the event of a merger, acquisition, or asset transfer, user information may be transferred under confidentiality and notice obligations consistent with this Privacy Policy.',
-      },
-    ],
-  },
-  {
-    id: 'privacy-security',
-    num: '6',
-    title: 'Data Storage, Security & Retention',
-    content: [
-      'We implement industry-standard technical and administrative safeguards to protect your personal information, including HTTPS/TLS encryption for all data in transit, encrypted database storage, salted bcrypt password hashing, OAuth 2.0 with PKCE and state verification for Google Sign-In, and httpOnly authenticated session cookies.',
-      'Retention Policy: We retain your account information (including name, email, and avatar received via Google Sign-In) only for as long as your HitAds.ca account remains active or as needed to provide the Services. When you request account deletion, we permanently delete or anonymize your personal data within 30 days, except where limited retention (such as payment invoice records) is required by Canadian tax or legal obligations.',
-      'International Transfers: Because our cloud infrastructure providers operate data centers in Canada, the United States, and the European Union, your information may be processed securely outside your province or country of residence under appropriate contractual and security safeguards.',
-    ],
-  },
-  {
-    id: 'privacy-rights',
     num: '7',
-    title: 'Your Privacy Rights & Data Deletion',
+    title: 'Cookies & General Website Technologies (Separate from Google Sign-In)',
     content: [
-      'In accordance with Canadian privacy law (PIPEDA) and applicable data protection regulations, you have full control over your personal information:',
+      'HitAds.ca uses cookies and local browser storage for essential site operation and, on public marketplace browsing pages, general website analytics and advertising:',
     ],
     items: [
       {
-        label: 'Access & Correction',
-        text: 'You can view and update your name, contact details, avatar, and active listings anytime from your HitAds.ca Profile settings, or request a copy of the personal data we hold about you.',
+        label: 'Essential Authentication & OAuth Cookies',
+        text: 'We set an httpOnly JWT session cookie (token) to keep you logged in and a temporary 10-minute OAuth PKCE/state cookie (google_oauth_ctx) during Google Sign-In to prevent CSRF attacks.',
       },
       {
-        label: 'Account & Data Deletion',
-        text: 'You may request complete deletion of your HitAds.ca account and associated personal information (including any data imported via Google Sign-In) by emailing customerservice@hitads.ca from your registered email address with the subject “Data Deletion Request”. We verify and process all deletion requests within 30 days.',
+        label: 'General Marketplace Analytics & AdSense (Strictly Isolated from Google User Data)',
+        text: 'On general classifieds browsing pages (excluding our Privacy Policy and Terms pages), HitAds.ca uses Google Tag Manager, Google Ads, and Google AdSense to measure site traffic and display marketplace advertisements. Third-party vendors, including Google, may use advertising cookies based on your browsing visits. You can manage or opt out of personalized ads at https://adssettings.google.com. Google Sign-In user data is NEVER combined with or shared with Google AdSense, Google Ads, or advertising cookies.',
       },
       {
-        label: 'Revoke Google Access',
-        text: 'You can revoke HitAds.ca’s OAuth sign-in permission at any time from your Google Account settings at https://myaccount.google.com/permissions.',
-      },
-      {
-        label: 'Withdraw Consent',
-        text: 'You may opt out of non-essential communications at any time via the unsubscribe link in our emails or by contacting support.',
+        label: 'Managing Cookies',
+        text: 'You can clear or block cookies through your browser settings at any time. Blocking essential authentication cookies will prevent signing into your HitAds.ca account.',
       },
     ],
   },
   {
     id: 'privacy-children',
     num: '8',
-    title: 'Children’s Privacy & Anti-Spam Policy',
+    title: 'Children’s Privacy & International Data Transfers',
     content: [
-      'Children’s Privacy: HitAds.ca is intended for general audiences and users aged 18 and older (or the age of majority in their jurisdiction). We do not knowingly collect personal information from children under 13. If you believe a child has provided personal data to HitAds.ca, please contact us immediately so we can delete it.',
-      'Spam & Abuse Prevention: We do not tolerate spam, phishing, or unsolicited commercial messaging. We reserve the right to moderate listings and investigate abuse reports to keep our marketplace safe.',
+      'Children’s Privacy: HitAds.ca is intended for general audiences aged 18 and older (or the age of majority in their province or territory). We do not knowingly collect personal information or Google user data from anyone under the age of 13. If we learn that information from a child under 13 was collected, we will promptly delete it.',
+      'International Transfers: HitAds.ca is operated from Toronto, Ontario, Canada. Because our cloud hosting and managed database providers operate infrastructure in Canada, the United States, and the European Union, your data may be securely processed outside your province or country under encryption and contractual privacy safeguards.',
     ],
   },
   {
     id: 'privacy-updates',
     num: '9',
-    title: 'Changes to This Privacy Policy',
+    title: 'Policy Updates & Notification of Changes to Google User Data Practices',
     content: [
-      'We may update this Privacy Policy periodically to reflect changes in our Services, Google OAuth compliance requirements, or applicable laws. Whenever we make updates, we will revise the “Last Updated” date at the top of this page. Continued use of HitAds.ca after updates take effect constitutes acceptance of the revised Privacy Policy.',
+      'We keep this Privacy Policy current and review it whenever we update HitAds.ca’s features or integrations. Every update revises the “Last Updated” date shown at the top of this page.',
+      'User Notification for Google User Data Changes: If HitAds.ca ever makes material changes to how we access, use, store, or share Google user data—or requests any additional Google OAuth scopes—we will notify affected users in advance via email at their registered email address and through a prominent in-product notice on HitAds.ca before the changes take effect, and obtain renewed explicit user consent where required.',
     ],
   },
   {
@@ -287,7 +305,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     num: '10',
     title: 'Contact Us & Privacy Officer',
     content: [
-      'If you have questions about this Privacy Policy, how HitAds.ca handles Google user data, or wish to exercise your access or deletion rights, please contact our Privacy Officer:',
+      'If you have any questions about this Privacy Policy, how HitAds.ca handles Google user data, or wish to request access to or deletion of your data, please contact our Privacy Officer:',
     ],
     isContact: true,
   },
