@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import LegalDocumentView from '@/components/LegalDocumentView';
 import { PRIVACY_SECTIONS } from '@/lib/legalContent';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Privacy Policy | HitAds.ca',
   description:

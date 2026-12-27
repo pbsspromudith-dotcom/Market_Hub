@@ -194,8 +194,12 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         text: 'We use Google reCAPTCHA on login, registration, and contact forms to protect users from automated abuse.',
       },
       {
-        label: 'Preferences & Analytics',
-        text: 'We may store your selected city/location preferences and use analytics tools to understand site traffic and improve listing discovery. You can control or delete cookies through your browser settings, though disabling essential cookies may prevent you from signing in.',
+        label: 'Google Analytics, Tag Manager & Google AdSense',
+        text: 'HitAds.ca uses Google Tag Manager, Google Ads conversion tracking, and Google AdSense to measure site performance and display relevant advertisements on marketplace pages. Third-party vendors, including Google, may use cookies to serve ads based on your prior visits to HitAds.ca or other websites. You can opt out of personalized advertising anytime through Google Ads Settings (https://adssettings.google.com). Note: Data received from Google Sign-In OAuth scopes (openid, email, profile) is strictly separated and is NEVER used for advertising, remarketing, or ad personalization.',
+      },
+      {
+        label: 'Preferences & Cookie Controls',
+        text: 'We may store your selected city/location preferences in browser storage to surface nearby Canadian listings. You can control or delete cookies through your browser settings, though disabling essential cookies may prevent you from signing in.',
       },
     ],
   },

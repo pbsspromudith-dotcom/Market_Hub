@@ -1,12 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 
 export default function ThirdPartyScripts() {
+  const pathname = usePathname();
   const [loadScripts, setLoadScripts] = useState(false);
+  const isLegalPage = pathname === '/privacy' || pathname === '/terms';
 
   useEffect(() => {
+    if (isLegalPage) return;
+
     // Defer loading heavy 3rd-party scripts until user interaction or 3.5s idle timer
     const triggerLoad = () => {
       setLoadScripts(true);
@@ -26,9 +31,9 @@ export default function ThirdPartyScripts() {
     };
 
     return cleanup;
-  }, []);
+  }, [isLegalPage]);
 
-  if (!loadScripts) return null;
+  if (isLegalPage || !loadScripts) return null;
 
   return (
     <>

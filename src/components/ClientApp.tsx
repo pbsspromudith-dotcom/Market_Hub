@@ -64,10 +64,16 @@ export default function ClientApp({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const isCleanOverlayPath =
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
+    pathname === '/login' ||
+    pathname === '/auth/callback';
+
   return (
     <UIProvider>
-      <LocationPrompt />
-      <ChatBot />
+      {!isCleanOverlayPath && <LocationPrompt />}
+      {!isCleanOverlayPath && <ChatBot />}
       <Layout isLoggedIn={isLoggedIn} isAdmin={isAdmin} onLogout={handleLogout}>
         {children}
       </Layout>

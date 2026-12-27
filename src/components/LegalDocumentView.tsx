@@ -180,6 +180,33 @@ export default function LegalDocumentView({ mode, sections }: LegalDocumentViewP
                         </ul>
                       )}
 
+                      {section.id === 'privacy-google-data' && (
+                        <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs sm:text-sm text-slate-700 space-y-2">
+                          <p className="font-semibold">
+                            Official Reference:{' '}
+                            <a
+                              href="https://developers.google.com/terms/api-services-user-data-policy"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary underline font-bold"
+                            >
+                              Google API Services User Data Policy (Limited Use Requirements)
+                            </a>
+                          </p>
+                          <p className="font-semibold">
+                            Manage or Revoke Access:{' '}
+                            <a
+                              href="https://myaccount.google.com/permissions"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary underline font-bold"
+                            >
+                              https://myaccount.google.com/permissions
+                            </a>
+                          </p>
+                        </div>
+                      )}
+
                       {section.isContact && (
                         <div className="mt-4 p-6 rounded-3xl bg-slate-900 text-white space-y-3">
                           <h3 className="text-sm font-black uppercase tracking-widest text-primary">
