@@ -540,7 +540,13 @@ const Layout: React.FC<LayoutProps> = ({
                   <React.Fragment key={cat}>
                     <li onMouseEnter={() => setHoveredCategory(cat)}>
                       <Link
-                        href={`/search?cat=${encodeURIComponent(cat)}`}
+                        href={
+                          cat === "Vehicles"
+                            ? "/vehicles"
+                            : cat === "Real Estate"
+                            ? "/real-estate"
+                            : `/search?cat=${encodeURIComponent(cat)}`
+                        }
                         onClick={handleNavClick}
                         className={`block px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-xs lg:text-sm font-bold transition-all whitespace-nowrap border-b-2 ${hoveredCategory === cat ? "border-primary text-primary" : "border-transparent text-slate-700 hover:text-primary hover:border-primary/50"}`}
                       >

@@ -68,9 +68,13 @@ const AboutUs: React.FC = () => {
             <span className="text-primary-soft">Classifieds Marketplace</span>
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-slate-200 font-medium max-w-3xl mx-auto leading-relaxed">
-            HitAds.ca was created to make buying, selling, hiring, and promoting
-            local services across Canada simpler, safer, and more transparent
-            for everyday people and small businesses.
+            HitAds.ca is your community-first destination for{" "}
+            <strong className="text-white">free classified ads in Canada</strong>
+            —making it simple and safe to{" "}
+            <strong className="text-white">buy and sell across Canada</strong>,
+            promote local businesses, and{" "}
+            <strong className="text-white">post free ads in Canada</strong>{" "}
+            from coast to coast.
           </p>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
@@ -127,16 +131,22 @@ const AboutUs: React.FC = () => {
               <strong className="text-slate-900">
                 Global Canadian Media House Incorporated
               </strong>{" "}
-              in Toronto, Ontario, we built HitAds.ca from the ground up in
-              Canada with a clear goal: give individuals and local businesses a
-              fast, modern classifieds platform where real listings stand out.
+              in Toronto, Ontario, we built HitAds.ca to stand out among{" "}
+              <strong className="text-slate-900">
+                free advertising sites in Canada
+              </strong>{" "}
+              with a clear goal: give individuals and local businesses a fast,
+              modern <strong className="text-slate-900">Canada classifieds</strong>{" "}
+              platform where genuine listings get noticed.
             </p>
             <p className="text-slate-600 text-base leading-relaxed font-medium">
               From Greater Toronto Area neighbourhoods to growing communities in
               British Columbia, Alberta, Quebec, Manitoba, and the Atlantic
-              provinces, HitAds brings local trading back to basics—clear
-              categories, honest listings, responsive support, and zero
-              unnecessary clutter.
+              provinces, HitAds brings{" "}
+              <strong className="text-slate-900">buy and sell Canada</strong>{" "}
+              trading back to basics—clear categories, honest{" "}
+              <strong className="text-slate-900">free classified ads in Canada</strong>,
+              responsive support, and zero unnecessary clutter.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               {[

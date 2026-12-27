@@ -1,8 +1,47 @@
+import type { Metadata } from 'next';
 import Home from '@/old_pages/Home';
 import { supabase } from '@/lib/supabase';
 
 // Make page fully dynamic so it doesn't attempt to connect to the DB during build
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Free Classified Ads in Canada | Buy & Sell | HitAds.ca',
+  description:
+    'Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.',
+  keywords: [
+    'free classified ads Canada',
+    'Canada classifieds',
+    'Buy and sell Canada',
+    'Post free ads Canada',
+    'Free advertising sites Canada',
+    'used cars Canada',
+    'rentals Canada',
+    'jobs Canada',
+    'electronics',
+    'furniture',
+    'local services Canada',
+    'HitAds.ca',
+  ],
+  alternates: {
+    canonical: 'https://hitads.ca',
+  },
+  openGraph: {
+    title: 'Free Classified Ads in Canada | Buy & Sell | HitAds.ca',
+    description:
+      'Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.',
+    url: 'https://hitads.ca',
+    siteName: 'HitAds.ca',
+    locale: 'en_CA',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Free Classified Ads in Canada | Buy & Sell | HitAds.ca',
+    description:
+      'Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.',
+  },
+};
 
 export default async function Page() {
   let initialCategories: any[] = [];

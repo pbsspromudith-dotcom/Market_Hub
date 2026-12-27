@@ -670,8 +670,8 @@ const getCleanAddressString = (place: any) => {
 const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initialSeoSettings = {} }) => {
   const [categories, setCategories] = useState<any[]>(initialCategories);
   const [heroText, setHeroText] = useState({
-    title1: initialSeoSettings.homepage_hero_title_1 || "Find what you need,",
-    title2: initialSeoSettings.homepage_hero_title_2 || "right in your community.",
+    title1: initialSeoSettings.homepage_hero_title_1 || "Free Classified Ads in Canada",
+    title2: initialSeoSettings.homepage_hero_title_2 || "Buy, Sell and Discover Local Deals",
     tag1: initialSeoSettings.homepage_hero_tag_1 || "Free Ads.",
     tag2: initialSeoSettings.homepage_hero_tag_2 || "Sell Fast.",
     tag3: initialSeoSettings.homepage_hero_tag_3 || "Buy Local.",
@@ -756,11 +756,12 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
           <span className="inline-block py-1.5 px-4 rounded-full bg-primary-soft/20 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-3 sm:mb-5">
             Global Standards. Local Trading.
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black mb-3 sm:mb-5 tracking-tight text-slate-900 leading-[1.12]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black mb-2 sm:mb-3 tracking-tight text-slate-900 leading-[1.12]">
             {heroText.title1}
-            <br />
-            <span className="text-primary-light">{heroText.title2}</span>
           </h1>
+          <h2 className="text-xl sm:text-2xl md:text-3xl xl:text-4xl font-black mb-4 sm:mb-6 tracking-tight text-primary-light leading-snug">
+            {heroText.title2}
+          </h2>
           <p className="text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed font-bold flex flex-wrap items-center justify-center gap-2 sm:gap-4">
             <span className="w-8 sm:w-10 h-[2px] bg-secondary hidden sm:inline-block"></span>
             <span className="text-slate-800">{heroText.tag1}</span>
@@ -858,10 +859,17 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
               const config = getCategoryMediaConfig(catName, cat.icon || cat.iconKey);
               const IconComponent = config.icon;
 
+              const catHref =
+                catName === "Vehicles"
+                  ? "/vehicles"
+                  : catName === "Real Estate"
+                  ? "/real-estate"
+                  : `/search?cat=${encodeURIComponent(catName)}`;
+
               return (
                 <Link
                   key={catName} 
-                  href={`/search?cat=${encodeURIComponent(catName)}`}
+                  href={catHref}
                   onClick={() => window.scrollTo(0, 0)}
                   className="group relative bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 hover:border-primary/60 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col"
                 >
@@ -1137,6 +1145,61 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
             </div>
           </aside>
         </div>
+
+        {/* SEO Content Section: Canada Classifieds Overview */}
+        <section className="mt-16 sm:mt-20 bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-200/80 p-8 sm:p-12 shadow-sm">
+          <div className="max-w-5xl mx-auto space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                  Canada Classifieds Marketplace
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+                  Buy and Sell Across Canada with Free Classified Ads
+                </h2>
+              </div>
+              <Link
+                href="/post-ad"
+                onClick={() => window.scrollTo(0, 0)}
+                className="bg-primary hover:bg-primary-hover text-white font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest shadow-md shadow-primary/20 transition-all inline-flex items-center gap-2"
+              >
+                <span className="material-icons text-base">add_circle_outline</span>
+                Post Free Ads in Canada
+              </Link>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed font-medium">
+              <p>
+                <strong>HitAds.ca</strong> is built to be one of the easiest and most reliable{" "}
+                <strong>free advertising sites in Canada</strong>. Whether you want to{" "}
+                <strong>buy and sell in Canada</strong> locally, search for{" "}
+                <Link href="/vehicles" className="text-primary font-bold hover:underline">
+                  used cars, trucks, SUVs, and auto parts
+                </Link>
+                , explore{" "}
+                <Link href="/real-estate" className="text-primary font-bold hover:underline">
+                  apartments for rent and houses for sale
+                </Link>
+                , or find local jobs and trusted tradespeople, our{" "}
+                <strong>Canada classifieds</strong> connect neighbours from Toronto and the GTA to Vancouver, Calgary,
+                Edmonton, Ottawa, and Montreal.
+              </p>
+              <p>
+                Looking to <strong>post free ads in Canada</strong> without complicated fees? On HitAds.ca, individuals
+                and small businesses can publish <strong>free classified ads in Canada</strong> in minutes with high-resolution
+                photos, direct messaging, and optional promotion boosts when you want extra visibility. Visit our{" "}
+                <Link href="/about" className="text-primary font-bold hover:underline">
+                  About Us
+                </Link>{" "}
+                or{" "}
+                <Link href="/selling-advice" className="text-primary font-bold hover:underline">
+                  Selling Advice
+                </Link>{" "}
+                pages to learn how to get faster responses safely.
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );

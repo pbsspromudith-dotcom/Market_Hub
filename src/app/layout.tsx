@@ -17,10 +17,40 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hitads.ca"),
-  title: "HitAds.ca - Free Ads. Sell Fast. Buy Local. Canada-Wide.",
-  description: "Buy and sell locally in Canada. Free ads for vehicles, real estate, jobs, services and more on HitAds.ca.",
+  title: "Free Classified Ads in Canada | Buy & Sell | HitAds.ca",
+  description:
+    "Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.",
+  keywords: [
+    "free classified ads Canada",
+    "Canada classifieds",
+    "Buy and sell Canada",
+    "Post free ads Canada",
+    "Free advertising sites Canada",
+    "used cars Canada",
+    "rentals Canada",
+    "jobs Canada",
+    "electronics",
+    "furniture",
+    "local services Canada",
+    "HitAds.ca",
+  ],
   alternates: {
     canonical: "https://hitads.ca",
+  },
+  openGraph: {
+    title: "Free Classified Ads in Canada | Buy & Sell | HitAds.ca",
+    description:
+      "Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.",
+    url: "https://hitads.ca",
+    siteName: "HitAds.ca",
+    locale: "en_CA",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Classified Ads in Canada | Buy & Sell | HitAds.ca",
+    description:
+      "Buy and sell locally across Canada on HitAds.ca. Post free classified ads, find used cars, rentals, jobs, electronics, furniture and local services.",
   },
   verification: {
     google: ["Wded4juWATB0pGbu0HrLHrUu7ujY55TlXEflNXejU7M", "c-cidgyEcNErCFJpYOhfp_RQm8Cqm9Xn1uHpVmNkvVM"],
