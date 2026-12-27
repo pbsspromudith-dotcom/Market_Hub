@@ -150,6 +150,10 @@ const SearchResults: React.FC = () => {
     setLocationSearch('');
     setLocationFilterActive(false);
     setCurrentPage(1);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('user_location');
+      window.dispatchEvent(new Event('search_location_cleared'));
+    }
     const params = new URLSearchParams(searchParams ? searchParams.toString() : '');
     params.delete('loc');
     params.delete('location');
@@ -165,7 +169,7 @@ const SearchResults: React.FC = () => {
     if (terms.length === 0) return 0;
     
     let score = 0;
-    const titleLower = item.title.toLowerCase();
+    const titleLower = (item.title || '').toLowerCase();
     const descLower = (item.description || '').toLowerCase();
     const catLower = (item.category || '').toLowerCase();
     const rootCat = item.category ? item.category.split(' > ')[0].trim() : '';
@@ -340,7 +344,15 @@ const SearchResults: React.FC = () => {
                   <label className="block text-[11px] uppercase tracking-widest font-black text-slate-400 mb-2">Location</label>
                   <LocationAutocomplete
                     value={locationSearch}
-                    onChange={(val) => setLocationSearch(val)}
+                    onChange={(val) => {
+                      if (!val.trim() || isAllLocationsValue(val)) {
+                        handleClearCityFilter();
+                      } else {
+                        setLocationSearch(val);
+                        setLocationFilterActive(true);
+                        setCurrentPage(1);
+                      }
+                    }}
                     onSelectLocation={(item) => handleSelectLocation(item)}
                     variant="filter"
                     placeholder="All Cities (Canada-Wide)"
@@ -421,7 +433,15 @@ const SearchResults: React.FC = () => {
               <label className="block text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Location</label>
               <LocationAutocomplete
                 value={locationSearch}
-                onChange={(val) => setLocationSearch(val)}
+                onChange={(val) => {
+                  if (!val.trim() || isAllLocationsValue(val)) {
+                    handleClearCityFilter();
+                  } else {
+                    setLocationSearch(val);
+                    setLocationFilterActive(true);
+                    setCurrentPage(1);
+                  }
+                }}
                 onSelectLocation={(item) => handleSelectLocation(item)}
                 variant="filter"
                 placeholder="All Cities (Canada-Wide)"
@@ -571,7 +591,15 @@ const SearchResults: React.FC = () => {
               <div className="md:col-span-4">
                 <LocationAutocomplete
                   value={locationSearch}
-                  onChange={(val) => { setLocationSearch(val); setLocationFilterActive(!isAllLocationsValue(val)); setCurrentPage(1); }}
+                  onChange={(val) => {
+                    if (!val.trim() || isAllLocationsValue(val)) {
+                      handleClearCityFilter();
+                    } else {
+                      setLocationSearch(val);
+                      setLocationFilterActive(true);
+                      setCurrentPage(1);
+                    }
+                  }}
                   onSelectLocation={(item) => handleSelectLocation(item)}
                   variant="filter"
                   placeholder="All Cities (Canada-Wide)"
@@ -599,7 +627,32 @@ const SearchResults: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {isLoading && <p className="text-center p-10 font-bold col-span-full">Loading listings...</p>}
-              {!isLoading && filteredListings.length === 0 && <p className="text-center p-10 font-bold text-slate-500 col-span-full">No matching listings found.</p>}
+              {!isLoading && filteredListings.length === 0 && (
+                <div className="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
+                  <span className="material-icons text-4xl text-slate-300">search_off</span>
+                  <p className="font-black text-slate-800 text-lg">
+                    No matching listings found
+                    {locationSearch.trim() && !isAllLocationsValue(locationSearch)
+                      ? ` in ${locationSearch}`
+                      : '.'}
+                  </p>
+                  {locationSearch.trim() && !isAllLocationsValue(locationSearch) && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-slate-500">
+                        Try searching across all cities in Canada to see every matching ad.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleClearCityFilter}
+                        className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest transition-all cursor-pointer shadow-md shadow-primary/20"
+                      >
+                        <span className="material-icons text-base">public</span>
+                        Search All Cities (Canada-Wide)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
               {paginatedListings.map((item) => (
               <Link href={getListingUrl(item)} 
                 key={item.id} 

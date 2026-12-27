@@ -123,7 +123,11 @@ const AboutUs: React.FC = () => {
             <p className="text-slate-600 text-base leading-relaxed font-medium">
               Finding a reliable car, a clean rental apartment, a skilled local
               contractor, or a great deal on everyday items should not feel
-              overwhelming or unsafe. We built HitAds.ca from the ground up in
+              overwhelming or unsafe. Owned and operated by{" "}
+              <strong className="text-slate-900">
+                Global Canadian Media House Incorporated
+              </strong>{" "}
+              in Toronto, Ontario, we built HitAds.ca from the ground up in
               Canada with a clear goal: give individuals and local businesses a
               fast, modern classifieds platform where real listings stand out.
             </p>

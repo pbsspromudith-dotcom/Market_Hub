@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { CURRENT_USER } from "../constants";
+import { isAllLocationsValue } from "../utils";
 import LocationAutocomplete from "./LocationAutocomplete";
 
 
@@ -104,19 +105,19 @@ const Layout: React.FC<LayoutProps> = ({
       .catch((err: any) =>
         console.error("Error loading social settings:", err),
       );
-    const handleLocationUpdate = () => {
-      const loc = localStorage.getItem("user_location") || "";
-      setGlobalLocation(loc);
+    const handleLocationClear = () => {
+      setGlobalLocation("");
     };
-    window.addEventListener("location_updated", handleLocationUpdate);
-    return () => window.removeEventListener("location_updated", handleLocationUpdate);
+    window.addEventListener("search_location_cleared", handleLocationClear);
+    return () => window.removeEventListener("search_location_cleared", handleLocationClear);
   }, []);
 
   useEffect(() => {
     if (pathname === "/search" && typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
       setGlobalSearch(sp.get("q") || "");
-      setGlobalLocation(sp.get("loc") || "");
+      const urlLoc = sp.get("loc") || sp.get("location") || sp.get("city") || "";
+      setGlobalLocation(isAllLocationsValue(urlLoc) ? "" : urlLoc);
     }
   }, [pathname]);
 
@@ -128,21 +129,41 @@ const Layout: React.FC<LayoutProps> = ({
   const handleGlobalSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedLoc = globalLocation.trim();
-    if (trimmedLoc) {
+    const hasSpecificCity = Boolean(trimmedLoc && !isAllLocationsValue(trimmedLoc));
+
+    if (hasSpecificCity) {
       localStorage.setItem("user_location", trimmedLoc);
       window.dispatchEvent(new Event("location_updated"));
+    } else {
+      localStorage.removeItem("user_location");
+      window.dispatchEvent(new Event("location_updated"));
     }
+
     const params = new URLSearchParams();
     if (globalSearch.trim()) {
       params.set("q", globalSearch.trim());
     }
-    if (trimmedLoc) {
+    if (hasSpecificCity) {
       params.set("loc", trimmedLoc);
     }
     const qs = params.toString();
     navigate.push(qs ? `/search?${qs}` : "/search");
     window.scrollTo(0, 0);
   };
+
+  const loginReturnHref = (() => {
+    if (!pathname || pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/admin-login") || pathname.startsWith("/auth/")) {
+      return "/login";
+    }
+    return `/login?redirect=${encodeURIComponent(pathname)}`;
+  })();
+
+  const registerReturnHref = (() => {
+    if (!pathname || pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/admin-login") || pathname.startsWith("/auth/")) {
+      return "/login?mode=register";
+    }
+    return `/login?mode=register&redirect=${encodeURIComponent(pathname)}`;
+  })();
 
   const isAdminPage =
     location.pathname.startsWith("/admin") ||
@@ -245,7 +266,7 @@ const Layout: React.FC<LayoutProps> = ({
               {!isLoggedIn && !isLoginPage ? (
                 <>
                   <Link
-                    href="/login?mode=register"
+                    href={registerReturnHref}
                     className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                   >
                     <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
@@ -254,7 +275,7 @@ const Layout: React.FC<LayoutProps> = ({
                     <span className="text-[11px] font-bold mt-0.5">Sign up</span>
                   </Link>
                   <Link
-                    href="/login"
+                    href={loginReturnHref}
                     className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
                   >
                     <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">

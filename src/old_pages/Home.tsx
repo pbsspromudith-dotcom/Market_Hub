@@ -743,16 +743,6 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
       );
 
     loadListings("");
-
-    const handleLocationUpdate = () => {
-      const updatedLoc = localStorage.getItem("user_location") || "";
-      setLocationSearch(updatedLoc);
-      loadListings(updatedLoc);
-    };
-
-    window.addEventListener("location_updated", handleLocationUpdate);
-    return () =>
-      window.removeEventListener("location_updated", handleLocationUpdate);
   }, []);
 
   return (
@@ -800,7 +790,10 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                 value={locationSearch}
                 onChange={(val) => {
                   setLocationSearch(val);
-                  if (!val.trim()) loadListings("");
+                  if (!val.trim() || isAllLocationsValue(val)) {
+                    localStorage.removeItem("user_location");
+                    loadListings("");
+                  }
                 }}
                 onSelectLocation={(item) => handleSelectLocation(item)}
                 variant="hero"

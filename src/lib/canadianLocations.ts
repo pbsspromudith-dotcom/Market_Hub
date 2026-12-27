@@ -1848,12 +1848,16 @@ export function isAllLocationsValue(val: string | null | undefined): boolean {
     !lower ||
     lower === 'all' ||
     lower === 'all cities' ||
+    lower === 'all cities (canada)' ||
+    lower === 'all cities (canada-wide)' ||
     lower === 'all canada' ||
     lower === 'all locations' ||
     lower === 'canada' ||
     lower === 'nationwide' ||
     lower === 'canada wide' ||
-    lower === 'canada-wide'
+    lower === 'canada-wide' ||
+    lower.startsWith('all cities') ||
+    lower.startsWith('all locations')
   );
 }
 

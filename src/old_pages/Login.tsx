@@ -12,6 +12,46 @@ interface LoginProps {
 }
 
 const POST_LOGIN_REDIRECT_KEY = "post_login_redirect";
+const POST_LOGIN_REDIRECT_TTL_MS = 30 * 60 * 1000;
+
+function savePostLoginRedirect(path: string) {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, path);
+  try {
+    localStorage.setItem(
+      POST_LOGIN_REDIRECT_KEY,
+      JSON.stringify({ path, savedAt: Date.now() })
+    );
+  } catch {}
+}
+
+function readSavedPostLoginRedirect(): string | null {
+  if (typeof window === "undefined") return null;
+  const fromSession = sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY);
+  if (fromSession) return fromSession;
+  try {
+    const raw = localStorage.getItem(POST_LOGIN_REDIRECT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed?.path &&
+      typeof parsed.savedAt === "number" &&
+      Date.now() - parsed.savedAt < POST_LOGIN_REDIRECT_TTL_MS
+    ) {
+      return String(parsed.path);
+    }
+    localStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+  } catch {}
+  return null;
+}
+
+function clearSavedPostLoginRedirect() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+  try {
+    localStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+  } catch {}
+}
 
 function getSafeRedirectPath(raw: string | null | undefined): string {
   if (!raw) return "/";
@@ -57,11 +97,21 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     searchParams?.get("returnTo") ||
     null;
 
+  const [savedDestination, setSavedDestination] = useState("/");
+
   useEffect(() => {
-    if (typeof window !== "undefined" && rawRedirectParam) {
-      const safe = getSafeRedirectPath(rawRedirectParam);
-      if (safe !== "/") {
-        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, safe);
+    if (typeof window !== "undefined") {
+      if (rawRedirectParam) {
+        const safe = getSafeRedirectPath(rawRedirectParam);
+        if (safe !== "/") {
+          savePostLoginRedirect(safe);
+          setSavedDestination(safe);
+          return;
+        }
+      }
+      const existing = getSafeRedirectPath(readSavedPostLoginRedirect());
+      if (existing !== "/") {
+        setSavedDestination(existing);
       }
     }
   }, [rawRedirectParam]);
@@ -69,17 +119,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const resolvePostLoginDestination = () => {
     const fromParam = getSafeRedirectPath(rawRedirectParam);
     if (fromParam !== "/") return fromParam;
-    if (typeof window !== "undefined") {
-      const saved = sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY);
-      const safeSaved = getSafeRedirectPath(saved);
-      if (safeSaved !== "/") return safeSaved;
-    }
+    const saved = getSafeRedirectPath(readSavedPostLoginRedirect());
+    if (saved !== "/") return saved;
     return "/";
   };
 
   const pendingDestination = rawRedirectParam
     ? getSafeRedirectPath(rawRedirectParam)
-    : "/";
+    : savedDestination;
 
   const handleSocialLogin = async (provider: "google" | "facebook") => {
     setError("");
@@ -89,7 +136,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     try {
       const destination = resolvePostLoginDestination();
       if (typeof window !== "undefined" && destination !== "/") {
-        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, destination);
+        savePostLoginRedirect(destination);
       }
 
       // Direct Google OAuth 2.0 via Next.js API route (no Supabase provider dependency)
@@ -257,9 +304,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           window.dispatchEvent(new Event("auth_updated"));
           onLogin();
           const destination = resolvePostLoginDestination();
-          if (typeof window !== "undefined") {
-            sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
-          }
+          clearSavedPostLoginRedirect();
           navigate.push(destination);
         } else if (data?.needsVerification) {
           // User exists but email not verified

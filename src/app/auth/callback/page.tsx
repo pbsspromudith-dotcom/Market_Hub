@@ -47,14 +47,26 @@ function AuthCallbackContent() {
       }
 
       const redirectFromQuery = searchParams?.get('redirect');
-      const redirectFromSession =
-        typeof window !== 'undefined'
-          ? sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY)
-          : null;
-      const destination = getSafeRedirectPath(redirectFromQuery || redirectFromSession);
+      let redirectFromStorage: string | null = null;
+      if (typeof window !== 'undefined') {
+        redirectFromStorage = sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY);
+        if (!redirectFromStorage) {
+          try {
+            const raw = localStorage.getItem(POST_LOGIN_REDIRECT_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed?.path) redirectFromStorage = String(parsed.path);
+            }
+          } catch {}
+        }
+      }
+      const destination = getSafeRedirectPath(redirectFromQuery || redirectFromStorage);
 
       if (typeof window !== 'undefined') {
         sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+        try {
+          localStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+        } catch {}
       }
 
       if (!cancelled) {
