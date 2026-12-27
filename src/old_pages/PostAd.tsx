@@ -1128,13 +1128,21 @@ const PostAd: React.FC = () => {
         uploadedUrls = uploadData.imageUrls || [];
       }
 
-      // 2. Reassemble the final images list
+      // 2. Reassemble the final images list & commit uploaded URLs into state/draft
+      // so a failed listing submission never loses uploaded photos or re-uploads on retry
       let nextUploadIdx = 0;
       const imageUrls: string[] = [];
+      const updatedPreviews = [...imagePreviews];
+      const updatedFiles = [...imageFiles];
       for (let i = 0; i < maxAllowedPhotos; i++) {
         if (newFilesIndices.includes(i)) {
-          if (uploadedUrls[nextUploadIdx]) {
-            imageUrls.push(uploadedUrls[nextUploadIdx]);
+          const uploadedUrl = uploadedUrls[nextUploadIdx];
+          if (uploadedUrl) {
+            imageUrls.push(uploadedUrl);
+            updatedPreviews[i] = uploadedUrl.startsWith("/uploads/")
+              ? `/api${uploadedUrl}`
+              : uploadedUrl;
+            updatedFiles[i] = null;
             nextUploadIdx++;
           }
         } else if (imagePreviews[i]) {
@@ -1144,6 +1152,10 @@ const PostAd: React.FC = () => {
           }
           imageUrls.push(url);
         }
+      }
+      if (uploadedUrls.length > 0) {
+        setImagePreviews(updatedPreviews);
+        setImageFiles(updatedFiles);
       }
 
       const urlEndpoint = isEditMode ? "/api/listings/update" : "/api/listings/create";
