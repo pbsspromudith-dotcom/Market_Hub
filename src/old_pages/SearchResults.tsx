@@ -87,6 +87,8 @@ const SearchResults: React.FC = () => {
   }, [location.search]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
     setIsLoading(true);
     // Only filter by location when the user explicitly selected a city;
     // when no city is selected, fetch matching ads across ALL cities.
@@ -94,9 +96,10 @@ const SearchResults: React.FC = () => {
     const endpoint = activeLoc && !isAllLocationsValue(activeLoc)
       ? `/api/listings/read?location=${encodeURIComponent(activeLoc)}`
       : '/api/listings/read';
-    fetch(endpoint)
+    fetch(endpoint, { signal: controller.signal, cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
+        if (!isActive) return;
         const items = Array.isArray(data) ? data : [];
         setListings(items);
         const highestPrice = items.reduce((max: number, item: any) => Math.max(max, Number(item.price) || 0), 0);
@@ -104,19 +107,31 @@ const SearchResults: React.FC = () => {
         setAbsoluteMaxPrice(calcMax);
         setSliderMaxPrice(calcMax);
       })
-      .catch(console.error)
-      .finally(() => setIsLoading(false));
+      .catch((err) => {
+        if (err?.name !== 'AbortError') console.error(err);
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
+      });
 
     // Fetch options for dropdowns
-    fetch('/api/options/read')
+    fetch('/api/options/read', { signal: controller.signal })
       .then(res => res.json())
       .then(data => {
+        if (!isActive) return;
         if (data && data.success && Array.isArray(data.data)) {
           setMakes(data.data.filter((opt: any) => opt.option_type === 'car_make'));
           setModels(data.data.filter((opt: any) => opt.option_type === 'car_model'));
         }
       })
-      .catch(console.error);
+      .catch((err) => {
+        if (err?.name !== 'AbortError') console.error(err);
+      });
+
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
   }, [locationSearch]);
 
   // Normalize category aliases: DB has both 'Cars' and 'Vehicles' for the same category
@@ -134,16 +149,28 @@ const SearchResults: React.FC = () => {
     const cleanAddr = place.fullAddress || (place.address?.city ? `${place.address.city}, ${place.address.state || ''}` : place.display_name?.split(',')[0] || '');
     
     setLocationSearch(cleanAddr);
-    setLocationFilterActive(!!cleanAddr);
+    setLocationFilterActive(!!cleanAddr && !isAllLocationsValue(cleanAddr));
     setCurrentPage(1);
-    if (cleanAddr) {
+
+    const params = new URLSearchParams(searchParams ? searchParams.toString() : '');
+    if (searchQuery.trim()) {
+      params.set('q', searchQuery.trim());
+    }
+    params.delete('location');
+    params.delete('city');
+    if (cleanAddr && !isAllLocationsValue(cleanAddr)) {
+      params.set('loc', cleanAddr);
       localStorage.setItem("user_location", cleanAddr);
       if (place.lat && place.lon) {
         localStorage.setItem("user_lat", place.lat);
         localStorage.setItem("user_lon", place.lon);
       }
       window.dispatchEvent(new Event("location_updated"));
+    } else {
+      params.delete('loc');
     }
+    const qs = params.toString();
+    router.replace(qs ? `/search?${qs}` : '/search');
   };
 
   const handleClearCityFilter = () => {
@@ -155,6 +182,11 @@ const SearchResults: React.FC = () => {
       window.dispatchEvent(new Event('search_location_cleared'));
     }
     const params = new URLSearchParams(searchParams ? searchParams.toString() : '');
+    if (searchQuery.trim()) {
+      params.set('q', searchQuery.trim());
+    } else {
+      params.delete('q');
+    }
     params.delete('loc');
     params.delete('location');
     params.delete('city');
@@ -163,15 +195,17 @@ const SearchResults: React.FC = () => {
   };
 
   const getSearchRelevanceScore = (item: any, query: string): number => {
-    if (!query) return 0;
+    const trimmed = (query || '').trim();
+    if (!trimmed) return 0;
     
-    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 1);
+    const terms = trimmed.toLowerCase().split(/\s+/).filter(t => t.length > 0);
     if (terms.length === 0) return 0;
     
     let score = 0;
     const titleLower = (item.title || '').toLowerCase();
     const descLower = (item.description || '').toLowerCase();
     const catLower = (item.category || '').toLowerCase();
+    const locLower = (item.location || '').toLowerCase();
     const rootCat = item.category ? item.category.split(' > ')[0].trim() : '';
     const synonymKey = getSynonymCategoryKey(rootCat);
     const synonyms = CATEGORY_SYNONYMS[synonymKey] || [];
@@ -203,17 +237,23 @@ const SearchResults: React.FC = () => {
       } else if (descLower.includes(term)) {
         score += 2;
       }
+
+      // 5. Location match (supports queries like "Samsung Toronto")
+      if (locLower.includes(term)) {
+        score += 3;
+      }
     });
     
     return score;
   };
 
+  const trimmedSearchQuery = searchQuery.trim();
   const filteredListings = listings.map(item => {
-    const relevanceScore = searchQuery ? getSearchRelevanceScore(item, searchQuery) : 0;
+    const relevanceScore = trimmedSearchQuery ? getSearchRelevanceScore(item, trimmedSearchQuery) : 0;
     return { ...item, relevanceScore };
   }).filter(item => {
     // If a text search query was entered, only keep items that have a relevance score > 0
-    if (searchQuery && item.relevanceScore === 0) return false;
+    if (trimmedSearchQuery && item.relevanceScore === 0) return false;
     
     // category filter — support aliases so 'Vehicles' also matches 'Cars'
     if (selectedCategory) {

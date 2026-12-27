@@ -139,7 +139,9 @@ export async function GET(req: Request) {
       return dateB - dateA;
     });
 
-    return NextResponse.json(listingsWithSlugs);
+    return NextResponse.json(listingsWithSlugs, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (error: any) {
     console.error('Database error:', error);
     return NextResponse.json({ error: "Database error" }, { status: 500 });

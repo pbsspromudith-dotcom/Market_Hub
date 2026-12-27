@@ -113,11 +113,16 @@ const Layout: React.FC<LayoutProps> = ({
   }, []);
 
   useEffect(() => {
-    if (pathname === "/search" && typeof window !== "undefined") {
+    if (typeof window === "undefined") return;
+    if (pathname === "/search") {
       const sp = new URLSearchParams(window.location.search);
       setGlobalSearch(sp.get("q") || "");
       const urlLoc = sp.get("loc") || sp.get("location") || sp.get("city") || "";
       setGlobalLocation(isAllLocationsValue(urlLoc) ? "" : urlLoc);
+    } else {
+      // Clear any previous search page city filter when navigating to other pages
+      // so new keyword searches always default to All Cities unless a city is explicitly selected.
+      setGlobalLocation("");
     }
   }, [pathname]);
 
