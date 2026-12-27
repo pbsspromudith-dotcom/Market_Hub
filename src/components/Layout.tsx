@@ -257,15 +257,26 @@ const Layout: React.FC<LayoutProps> = ({
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-3 lg:gap-5 xl:gap-6 justify-end shrink-0">
               {!isLoginPage && (
-                <Link
-                  href="/post-ad"
-                  className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
-                >
-                  <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
-                    add_circle_outline
-                  </span>
-                  <span className="text-[11px] font-bold mt-0.5">Post an ad</span>
-                </Link>
+                <>
+                  <Link
+                    href="/about"
+                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
+                  >
+                    <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
+                      info
+                    </span>
+                    <span className="text-[11px] font-bold mt-0.5">About Us</span>
+                  </Link>
+                  <Link
+                    href="/post-ad"
+                    className="flex flex-col items-center justify-center text-slate-600 hover:text-primary transition-colors group whitespace-nowrap"
+                  >
+                    <span className="material-icons text-[22px] lg:text-[24px] group-hover:scale-110 transition-transform">
+                      add_circle_outline
+                    </span>
+                    <span className="text-[11px] font-bold mt-0.5">Post an ad</span>
+                  </Link>
+                </>
               )}
 
               {!isLoggedIn && !isLoginPage ? (
@@ -1109,6 +1120,14 @@ const Layout: React.FC<LayoutProps> = ({
                 {footerText}
               </div>
               <div className="flex items-center gap-4 text-xs font-bold text-slate-500">
+                <Link
+                  href="/about"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="hover:text-primary underline-offset-4 hover:underline transition-colors"
+                >
+                  About Us
+                </Link>
+                <span aria-hidden="true">•</span>
                 <Link
                   href="/privacy"
                   onClick={() => window.scrollTo(0, 0)}

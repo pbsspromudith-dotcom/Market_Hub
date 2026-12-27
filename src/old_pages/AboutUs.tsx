@@ -274,6 +274,53 @@ const AboutUs: React.FC = () => {
           </div>
         </section>
 
+        {/* Company Details & Transparency */}
+        <section className="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-lg shadow-slate-200/40">
+          <div className="grid md:grid-cols-3 gap-8 items-start">
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                Company
+              </span>
+              <h3 className="text-lg font-black text-slate-900">
+                Global Canadian Media House Incorporated
+              </h3>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                Canadian-owned digital media and classifieds company operating HitAds.ca coast to coast.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                Head Office
+              </span>
+              <p className="text-sm font-bold text-slate-800">
+                Ravine Park Plaza, 15584 - 275 Port Union Rd
+              </p>
+              <p className="text-xs text-slate-500 font-medium">
+                Toronto, ON M1C 4Z7, Canada
+              </p>
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                Support &amp; Trust
+              </span>
+              <a
+                href="mailto:customerservice@hitads.ca"
+                className="block text-sm font-bold text-primary hover:underline"
+              >
+                customerservice@hitads.ca
+              </a>
+              <div className="flex flex-wrap gap-3 pt-1 text-xs font-bold text-slate-500">
+                <Link href="/privacy" className="hover:text-primary underline">
+                  Privacy Policy
+                </Link>
+                <Link href="/terms" className="hover:text-primary underline">
+                  Terms of Service
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Banner */}
         <section className="bg-slate-900 rounded-[3rem] p-10 md:p-16 text-white text-center relative overflow-hidden">
           <div className="absolute -right-16 -bottom-16 w-64 h-64 bg-primary/20 rounded-full blur-3xl pointer-events-none" />

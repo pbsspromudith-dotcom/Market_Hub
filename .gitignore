@@ -44,5 +44,7 @@ client_secret_*.json
 # exported asset bundles
 homepage_images_for_drive/
 homepage_images_for_drive.zip
+homepage_category_images/
+homepage_category_images.zip
 
 /src/generated/prisma

@@ -1118,13 +1118,22 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                   </li>
                 ))}
               </ul>
-              <Link 
-                href="/help"
-                onClick={() => window.scrollTo(0, 0)}
-                className="text-xs font-black text-primary hover:underline uppercase tracking-widest inline-flex items-center gap-1"
-              >
-                Learn More <span className="material-icons text-xs">arrow_forward</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link 
+                  href="/about"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="text-xs font-black text-primary hover:underline uppercase tracking-widest inline-flex items-center gap-1"
+                >
+                  About Us <span className="material-icons text-xs">arrow_forward</span>
+                </Link>
+                <Link 
+                  href="/help"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="text-xs font-black text-slate-500 hover:text-primary hover:underline uppercase tracking-widest inline-flex items-center gap-1"
+                >
+                  Safety Guide <span className="material-icons text-xs">arrow_forward</span>
+                </Link>
+              </div>
             </div>
           </aside>
         </div>
