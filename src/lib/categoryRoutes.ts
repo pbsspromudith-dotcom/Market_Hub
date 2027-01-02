@@ -2,6 +2,8 @@ const CATEGORY_LANDING_ROUTES: Record<string, string> = {
   vehicles: '/vehicles',
   'real estate': '/real-estate',
   jobs: '/jobs',
+  'local services': '/local-services',
+  services: '/local-services',
   'buy & sell': '/buy-and-sell',
   'buy and sell': '/buy-and-sell',
   'business & industrial': '/business-industrial',

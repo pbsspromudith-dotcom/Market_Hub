@@ -44,7 +44,7 @@ const COMMUNITY_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Community Board',
   h1: 'Community Groups and Volunteer Opportunities in Canada',
   subtitle:
-    'Explore local clubs, volunteer opportunities, classes, and community notices across Canada. Find an active group in your neighbourhood or post a free announcement to connect with neighbours.',
+    'Meet neighbours who share your interests, join a recreational club or offer your time to a local project. Check meeting times and contact the organizer to find out how to take part.',
   heroImage:
     'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Community groups, local clubs, and volunteer opportunities in Canada on HitAds.ca',

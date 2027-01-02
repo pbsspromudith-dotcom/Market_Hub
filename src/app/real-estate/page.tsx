@@ -44,7 +44,7 @@ const REAL_ESTATE_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Homes & Rentals',
   h1: 'Real Estate for Sale & Rent in Canada',
   subtitle:
-    'Explore apartments for rent in Canada, detached houses for sale, modern condos for rent, private rooms for rent, townhouses, basements, and commercial properties posted by landlords, owners, and agents nationwide.',
+    'Explore homes for sale and rentals near work, school or transit. Compare asking prices, bedrooms and move-in dates. For rentals, check which utilities and parking spaces are included.',
   heroImage:
     'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Real estate, houses for sale, and apartments for rent in Canada on HitAds.ca',

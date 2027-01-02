@@ -44,7 +44,7 @@ const ELECTRONICS_COMPUTERS_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Tech & Electronics',
   h1: 'Used Electronics and Computers for Sale in Canada',
   subtitle:
-    'Compare unlocked phones, laptops, gaming PCs, monitors, cameras, and tech accessories for sale across Canada. Check model numbers, storage capacity, battery health, and condition before messaging local sellers.',
+    'Find a phone for everyday use, a laptop for school or a desktop for gaming. Compare the exact model and specifications, then ask about battery health, included chargers and testing.',
   heroImage:
     'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Used electronics, smartphones, laptops, and gaming PCs for sale in Canada on HitAds.ca',

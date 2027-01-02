@@ -44,7 +44,7 @@ const PETS_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Pets & Adoption',
   h1: 'Pets for Sale and Adoption in Canada',
   subtitle:
-    'Browse dogs, cats, small pets, and pet supplies across Canada. Ask owners, rescues, or local shelters about vaccination history, temperament, care routines, and adoption details before meeting in person.',
+    'Looking for a companion? Read about each pet’s age, temperament and daily routine. Ask about health records and arrange a meeting before deciding whether the pet is a good fit for your home.',
   heroImage:
     'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Dogs, cats for adoption or sale, and pet supplies in Canada on HitAds.ca',

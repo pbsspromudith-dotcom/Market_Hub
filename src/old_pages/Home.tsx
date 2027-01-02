@@ -1183,6 +1183,10 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                 <Link href="/jobs" className="text-primary font-bold hover:underline">
                   full-time, part-time, and remote jobs
                 </Link>
+                , hire trusted{" "}
+                <Link href="/local-services" className="text-primary font-bold hover:underline">
+                  local services and contractors
+                </Link>
                 , or shop{" "}
                 <Link href="/electronics-computers" className="text-primary font-bold hover:underline">
                   used electronics

@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { assignCanonicalListingUrls } from '@/lib/listingSlug';
 import { formatPrice } from '@/constants';
+import {
+  getSubcategorySeoHref,
+  getTopLevelSubcategoriesForCategory,
+  normalizeCategoryLabel,
+} from '@/lib/subcategorySeo';
 
 export interface CategoryLandingConfig {
   slug: string;
@@ -113,6 +118,26 @@ export default async function CategoryLandingPage({
   config: CategoryLandingConfig;
 }) {
   const listings = await fetchCategoryListings(config.categoryAliases);
+  const seoSubcategories = getTopLevelSubcategoriesForCategory(config.categoryName);
+  const configuredIconBySub = new Map(
+    config.subcategories.map((sub) => [normalizeCategoryLabel(sub.name), sub.icon])
+  );
+  const displaySubcategories =
+    seoSubcategories.length > 0
+      ? seoSubcategories.map((entry) => ({
+          name: entry.subcategory,
+          desc: entry.p1,
+          href: entry.path,
+          icon:
+            configuredIconBySub.get(normalizeCategoryLabel(entry.subcategory)) ||
+            'category',
+        }))
+      : config.subcategories.map((sub) => ({
+          name: sub.name,
+          desc: sub.desc,
+          href: getSubcategorySeoHref(config.categoryName, sub.name),
+          icon: sub.icon,
+        }));
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -189,10 +214,10 @@ export default async function CategoryLandingPage({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {config.subcategories.map((sub) => (
+            {displaySubcategories.map((sub) => (
               <Link
-                key={sub.name}
-                href={`/search?cat=${encodeURIComponent(config.categoryName)}&sub=${encodeURIComponent(sub.name)}`}
+                key={sub.href}
+                href={sub.href}
                 className="group bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-primary/50 shadow-xs hover:shadow-lg transition-all flex items-start gap-3.5"
               >
                 <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">

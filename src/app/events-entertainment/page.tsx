@@ -44,7 +44,7 @@ const EVENTS_ENTERTAINMENT_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Events & Tickets',
   h1: 'Upcoming Events and Entertainment in Canada',
   subtitle:
-    'Discover concerts, cultural festivals, comedy nights, sporting events, and local shows across Canada. Browse ticket listings and event announcements, and verify dates, seating, and venue details before making plans.',
+    'Plan a weekend outing or find tickets to a favourite act. Check the venue, start time and seating details, and confirm how tickets will be transferred before paying.',
   heroImage:
     'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Upcoming concerts, festivals, comedy shows, and local events in Canada on HitAds.ca',

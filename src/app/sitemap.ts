@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { supabase } from '@/lib/supabase';
 import { assignCanonicalListingUrls } from '@/lib/listingSlug';
+import { SUBCATEGORY_SEO_LIST } from '@/lib/subcategorySeo';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/jobs`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/local-services`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
@@ -173,25 +180,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // 2. Fetch Active Categories dynamically
-  let categoryRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const { data: categories, error } = await supabase
-      .from('category')
-      .select('Slug, CategoryName')
-      .eq('IsActive', true);
-
-    if (!error && categories) {
-      categoryRoutes = categories.map((cat) => ({
-        url: `${baseUrl}/search?category=${encodeURIComponent(cat.Slug || cat.CategoryName)}`,
-        lastModified: new Date(),
-        changeFrequency: 'daily',
-        priority: 0.85,
-      }));
-    }
-  } catch (error) {
-    console.error('Sitemap category fetch error:', error);
-  }
+  // 2. Canonical Subcategory SEO routes (all 167 2-level & 3-level subcategory paths)
+  const subcategoryRoutes: MetadataRoute.Sitemap = SUBCATEGORY_SEO_LIST.map((entry) => ({
+    url: `${baseUrl}${entry.path}`,
+    lastModified: new Date(),
+    changeFrequency: 'daily',
+    priority: 0.85,
+  }));
 
   // 3. Fetch Active & Published Listings dynamically (Exclude deleted/expired)
   let listingRoutes: MetadataRoute.Sitemap = [];
@@ -224,5 +219,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Sitemap listings fetch error:', error);
   }
 
-  return [...staticRoutes, ...categoryRoutes, ...listingRoutes];
+  return [...staticRoutes, ...subcategoryRoutes, ...listingRoutes];
 }

@@ -44,7 +44,7 @@ const VEHICLES_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Vehicles Marketplace',
   h1: 'Cars, Trucks & Vehicles for Sale in Canada',
   subtitle:
-    'Browse used cars for sale across Canada, compare SUVs for sale, shop dependable used trucks, motorcycles, tires, and OEM auto parts from verified local sellers—or post your vehicle ad free on HitAds.ca.',
+    'Compare used cars, trucks and SUVs by price, mileage and model year. Looking for parts instead? Check the part number and fit with the seller before arranging pickup.',
   heroImage:
     'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Used cars, trucks, and vehicles for sale in Canada on HitAds.ca',

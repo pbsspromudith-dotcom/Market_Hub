@@ -45,7 +45,7 @@ const HOME_GARDEN_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Home & Garden',
   h1: 'Used Furniture, Home Decor and Garden Equipment in Canada',
   subtitle:
-    'Shop local listings for used sofas, dining and bedroom sets, kitchen appliances, decor, and patio or lawn equipment across Canada. Compare dimensions and prices, and ask sellers about delivery or pickup.',
+    'Furnishing a room or getting the patio ready for summer? Browse everything from dining tables to lawn mowers. Check measurements and ask whether larger pieces come apart for transport.',
   heroImage:
     'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Used furniture, home decor, appliances, and garden equipment in Canada on HitAds.ca',

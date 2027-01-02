@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { CURRENT_USER } from "../constants";
 import { isAllLocationsValue } from "../utils";
 import { getCategoryHref } from "@/lib/categoryRoutes";
+import { getSubcategorySeoHref } from "@/lib/subcategorySeo";
 import LocationAutocomplete from "./LocationAutocomplete";
 
 
@@ -578,7 +579,7 @@ const Layout: React.FC<LayoutProps> = ({
                               className="flex flex-col gap-2"
                             >
                               <Link
-                                href={`/search?cat=${encodeURIComponent(hoveredCategoryObj.CategoryName)}&sub=${encodeURIComponent(subCat.CategoryName)}`}
+                                href={getSubcategorySeoHref(hoveredCategoryObj.CategoryName, subCat.CategoryName)}
                                 onClick={handleNavClick}
                                 className="text-[13px] font-black text-slate-800 hover:text-primary transition-colors"
                               >
@@ -588,7 +589,7 @@ const Layout: React.FC<LayoutProps> = ({
                                 {subCat.children.map((nestedCat: any) => (
                                   <Link
                                     key={nestedCat.CategoryID}
-                                    href={`/search?cat=${encodeURIComponent(hoveredCategoryObj.CategoryName)}&sub=${encodeURIComponent(subCat.CategoryName)}&subsub=${encodeURIComponent(nestedCat.CategoryName)}`}
+                                    href={getSubcategorySeoHref(hoveredCategoryObj.CategoryName, subCat.CategoryName, nestedCat.CategoryName)}
                                     onClick={handleNavClick}
                                     className="text-[12px] font-bold text-slate-500 hover:text-primary transition-colors truncate"
                                   >
@@ -602,7 +603,7 @@ const Layout: React.FC<LayoutProps> = ({
                           return (
                             <Link
                               key={subCat.CategoryID}
-                              href={`/search?cat=${encodeURIComponent(hoveredCategoryObj.CategoryName)}&sub=${encodeURIComponent(subCat.CategoryName)}`}
+                              href={getSubcategorySeoHref(hoveredCategoryObj.CategoryName, subCat.CategoryName)}
                               onClick={handleNavClick}
                               className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors flex items-center gap-2 group"
                             >
@@ -1003,7 +1004,7 @@ const Layout: React.FC<LayoutProps> = ({
                 >
                   <li>
                     <Link
-                      href="/search?q=Cars"
+                      href="/vehicles/cars-trucks"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1012,7 +1013,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=SUV"
+                      href="/vehicles/suvs"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1021,7 +1022,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Pickup"
+                      href="/vehicles/pickup-trucks"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1030,7 +1031,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Vans"
+                      href="/vehicles/vans"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1039,7 +1040,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Parts"
+                      href="/vehicles/auto-parts"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1082,6 +1083,15 @@ const Layout: React.FC<LayoutProps> = ({
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
                       Jobs
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/local-services"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Local Services
                     </Link>
                   </li>
                   <li>

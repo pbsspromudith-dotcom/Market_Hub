@@ -45,7 +45,7 @@ const JOBS_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Jobs & Hiring',
   h1: 'Find Jobs in Canada',
   subtitle:
-    'Looking for full-time, part-time, contract, or remote work across Canada? Browse local job openings by city and role, review shift schedules and pay details, or post a free job ad to reach qualified local candidates.',
+    'Find a job that fits your schedule, from weekend shifts in retail to full-time office roles. Check the location, hours and experience required before you apply.',
   heroImage:
     'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Full-time, part-time, and remote jobs in Canada on HitAds.ca',

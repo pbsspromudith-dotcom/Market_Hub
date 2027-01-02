@@ -44,7 +44,7 @@ const FASHION_BEAUTY_CONFIG: CategoryLandingConfig = {
   badgeLabel: 'Canada Fashion & Style',
   h1: 'Second-Hand Clothing, Accessories and Beauty Products in Canada',
   subtitle:
-    'Browse pre-owned clothing, winter coats, shoes, handbags, jewellery, and beauty essentials across Canada. Explore local fashion listings by brand, size, and condition—or clear out your closet for free.',
+    'Find a winter coat, a pair of boots or a bag to match your style. Ask sellers for measurements and close-up photos. For beauty products, check that the seal is intact.',
   heroImage:
     'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt: 'Second-hand clothing, shoes, handbags, and beauty products in Canada on HitAds.ca',
