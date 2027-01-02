@@ -43,7 +43,7 @@ export function trackUserRegistration(method: string = 'email') {
 }
 
 export function trackListingSubmission(category: string, price: number, location: string) {
-  trackEvent('listing_submission', { category, price, location });
+  trackEvent('listing_submission', { category, price, location, transport_type: 'beacon' });
   trackPixelEvent('Purchase', { content_category: category, value: price, currency: 'CAD' });
 }
 

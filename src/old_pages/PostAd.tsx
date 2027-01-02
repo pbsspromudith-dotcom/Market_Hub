@@ -10,6 +10,7 @@ import LocationAutocomplete from "../components/LocationAutocomplete";
 import PricingPlansModal from "../components/PricingPlansModal";
 import { formatPrice } from "../constants";
 import { getListingUrl } from "@/lib/listingSlug";
+import { savePublishedAdSummary } from "@/lib/publishedAdConfirmation";
 
 const POST_AD_DRAFT_KEY = "hitads_post_ad_draft_v1";
 const CAR_FEATURES_LIST = [
@@ -1048,6 +1049,7 @@ const PostAd: React.FC = () => {
     setSubmitError(null);
     const planToUse = chosenPlan || selectedPlan;
     let succeeded = false;
+    let redirectingToThankYou = false;
     try {
       const userStr = localStorage.getItem("user");
       const user = userStr ? JSON.parse(userStr) : null;
@@ -1279,11 +1281,7 @@ const PostAd: React.FC = () => {
           setPayAmount(grandTotal.total);
           setIsPayModalOpen(true);
         } else {
-          const confirmMsg = isPending
-            ? "Ad submitted! We'll review it and let you know once it's live."
-            : "Your ad is now published and live on HitAds!";
-          showAlert(confirmMsg, isPending ? "info" : "success");
-          setPublishedConfirmation({
+          savePublishedAdSummary({
             id: data.id,
             slugUrl: resolvedSlugUrl,
             title: finalTitle,
@@ -1293,7 +1291,12 @@ const PostAd: React.FC = () => {
             location: payload.location || selectedCities[0]?.location || location || "Canada",
             status: isPending ? "pending_approval" : "active",
           });
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          redirectingToThankYou = true;
+          if (typeof window !== "undefined") {
+            window.location.assign("/thank-you");
+          } else {
+            navigate.push("/thank-you");
+          }
         }
       } else {
         const errMessage =
@@ -1308,7 +1311,9 @@ const PostAd: React.FC = () => {
       setSubmitError(errMessage);
       showAlert(`${errMessage} Your draft has been preserved.`, "error");
     } finally {
-      setIsPublishing(false);
+      if (!redirectingToThankYou) {
+        setIsPublishing(false);
+      }
       if (!succeeded) {
         publishLockRef.current = false;
       }

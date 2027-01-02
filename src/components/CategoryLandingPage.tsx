@@ -31,9 +31,22 @@ const fixImagePath = (path: string | null) => {
 };
 
 async function fetchCategoryListings(aliases: string[]) {
+  const matchesAlias = (row: { category?: string | null; status?: string | null }) => {
+    const isActive = row.status === 'active' || row.status === null || row.status === undefined;
+    if (!isActive) return false;
+    const cat = String(row.category || '').toLowerCase();
+    return aliases.some((a) => {
+      const al = a.toLowerCase();
+      return cat === al || cat.startsWith(al + ' > ');
+    });
+  };
+
   try {
     const orFilters = aliases
-      .flatMap((alias) => [`category.eq.${alias}`, `category.ilike.${alias} > %`])
+      .flatMap((alias) => {
+        const escaped = alias.replace(/"/g, '\\"');
+        return [`category.eq."${escaped}"`, `category.ilike."${escaped} > %"`];
+      })
       .join(',');
 
     const { data, error } = await supabase
@@ -42,7 +55,7 @@ async function fetchCategoryListings(aliases: string[]) {
       .or('status.eq.active,status.is.null')
       .or(orFilters)
       .order('created_at', { ascending: false })
-      .limit(40);
+      .limit(60);
 
     if (error || !data) {
       // Fallback query if chained .or() is unsupported on a PostgREST version
@@ -53,17 +66,11 @@ async function fetchCategoryListings(aliases: string[]) {
         .order('created_at', { ascending: false })
         .limit(200);
 
-      const filtered = (allActive || []).filter((row: any) => {
-        const cat = String(row.category || '').toLowerCase();
-        return aliases.some((a) => {
-          const al = a.toLowerCase();
-          return cat === al || cat.startsWith(al + ' > ');
-        });
-      });
+      const filtered = (allActive || []).filter(matchesAlias);
       return normalizeListings(filtered.slice(0, 24));
     }
 
-    return normalizeListings(data.slice(0, 24));
+    return normalizeListings(data.filter(matchesAlias).slice(0, 24));
   } catch (err) {
     console.error('CategoryLandingPage listings fetch error:', err);
     return [];

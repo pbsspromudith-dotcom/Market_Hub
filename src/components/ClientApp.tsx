@@ -68,7 +68,8 @@ export default function ClientApp({ children }: { children: React.ReactNode }) {
     pathname === '/privacy' ||
     pathname === '/terms' ||
     pathname === '/login' ||
-    pathname === '/auth/callback';
+    pathname === '/auth/callback' ||
+    pathname === '/thank-you';
 
   return (
     <UIProvider>

@@ -8,9 +8,10 @@ export default function ThirdPartyScripts() {
   const pathname = usePathname();
   const [loadScripts, setLoadScripts] = useState(false);
   const isLegalPage = pathname === '/privacy' || pathname === '/terms';
+  const isThankYouPage = pathname === '/thank-you';
 
   useEffect(() => {
-    if (isLegalPage) return;
+    if (isLegalPage || isThankYouPage) return;
 
     // Defer loading heavy 3rd-party scripts until user interaction or 3.5s idle timer
     const triggerLoad = () => {
@@ -31,9 +32,9 @@ export default function ThirdPartyScripts() {
     };
 
     return cleanup;
-  }, [isLegalPage]);
+  }, [isLegalPage, isThankYouPage]);
 
-  if (isLegalPage || !loadScripts) return null;
+  if (isLegalPage || (!isThankYouPage && !loadScripts)) return null;
 
   return (
     <>
@@ -59,13 +60,15 @@ export default function ThirdPartyScripts() {
         gtag('config', 'AW-18460579752');`}
       </Script>
 
-      {/* Google AdSense */}
-      <Script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3441444514820988"
-        crossOrigin="anonymous"
-        strategy="afterInteractive"
-      />
+      {/* Google AdSense (omitted on Thank You page to keep conversion confirmation clean) */}
+      {!isThankYouPage && (
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3441444514820988"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+      )}
     </>
   );
 }
