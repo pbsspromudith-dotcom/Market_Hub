@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { CURRENT_USER } from "../constants";
 import { isAllLocationsValue } from "../utils";
+import { getCategoryHref } from "@/lib/categoryRoutes";
 import LocationAutocomplete from "./LocationAutocomplete";
 
 
@@ -499,7 +500,7 @@ const Layout: React.FC<LayoutProps> = ({
                     {CATEGORIES.slice(0, 8).map((cat) => (
                       <Link
                         key={cat}
-                        href={`/search?cat=${encodeURIComponent(cat)}`}
+                        href={getCategoryHref(cat)}
                         onClick={() => {
                           setIsMobileMenuOpen(false);
                           window.scrollTo(0, 0);
@@ -540,13 +541,7 @@ const Layout: React.FC<LayoutProps> = ({
                   <React.Fragment key={cat}>
                     <li onMouseEnter={() => setHoveredCategory(cat)}>
                       <Link
-                        href={
-                          cat === "Vehicles"
-                            ? "/vehicles"
-                            : cat === "Real Estate"
-                            ? "/real-estate"
-                            : `/search?cat=${encodeURIComponent(cat)}`
-                        }
+                        href={getCategoryHref(cat)}
                         onClick={handleNavClick}
                         className={`block px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-xs lg:text-sm font-bold transition-all whitespace-nowrap border-b-2 ${hoveredCategory === cat ? "border-primary text-primary" : "border-transparent text-slate-700 hover:text-primary hover:border-primary/50"}`}
                       >
@@ -1073,7 +1068,7 @@ const Layout: React.FC<LayoutProps> = ({
                 >
                   <li>
                     <Link
-                      href="/search?q=Real%20Estate"
+                      href="/real-estate"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1082,7 +1077,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Jobs"
+                      href="/jobs"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1091,16 +1086,7 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Services"
-                      onClick={() => window.scrollTo(0, 0)}
-                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
-                    >
-                      Local Services
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/search?q=Buy"
+                      href="/buy-and-sell"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
@@ -1109,11 +1095,65 @@ const Layout: React.FC<LayoutProps> = ({
                   </li>
                   <li>
                     <Link
-                      href="/search?q=Pets"
+                      href="/business-industrial"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Business & Industrial
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/home-garden"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Home & Garden
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/electronics-computers"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Electronics & Computers
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/fashion-beauty"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Fashion & Beauty
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/pets"
                       onClick={() => window.scrollTo(0, 0)}
                       className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
                     >
                       Pets
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/community"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Community
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/events-entertainment"
+                      onClick={() => window.scrollTo(0, 0)}
+                      className="text-[13px] font-bold text-slate-600 hover:text-primary transition-colors"
+                    >
+                      Events & Entertainment
                     </Link>
                   </li>
                 </ul>

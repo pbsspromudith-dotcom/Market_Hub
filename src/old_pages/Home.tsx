@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { formatPrice } from "../constants";
 import { calculateDistance, getExpandedLocationKeywords, extractCityName, isLocationMatch, isAllLocationsValue } from "../utils";
 import { getListingUrl } from "@/lib/listingSlug";
+import { getCategoryHref } from "@/lib/categoryRoutes";
 import LocationAutocomplete from "@/components/LocationAutocomplete";
 import { 
   Home as HomeIcon, 
@@ -859,12 +860,7 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
               const config = getCategoryMediaConfig(catName, cat.icon || cat.iconKey);
               const IconComponent = config.icon;
 
-              const catHref =
-                catName === "Vehicles"
-                  ? "/vehicles"
-                  : catName === "Real Estate"
-                  ? "/real-estate"
-                  : `/search?cat=${encodeURIComponent(catName)}`;
+              const catHref = getCategoryHref(catName);
 
               return (
                 <Link
@@ -1172,7 +1168,10 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
               <p>
                 <strong>HitAds.ca</strong> is built to be one of the easiest and most reliable{" "}
                 <strong>free advertising sites in Canada</strong>. Whether you want to{" "}
-                <strong>buy and sell in Canada</strong> locally, search for{" "}
+                <Link href="/buy-and-sell" className="text-primary font-bold hover:underline">
+                  buy and sell used items in Canada
+                </Link>{" "}
+                locally, search for{" "}
                 <Link href="/vehicles" className="text-primary font-bold hover:underline">
                   used cars, trucks, SUVs, and auto parts
                 </Link>
@@ -1180,9 +1179,24 @@ const Home: React.FC<HomeProps> = ({ isLoggedIn, initialCategories = [], initial
                 <Link href="/real-estate" className="text-primary font-bold hover:underline">
                   apartments for rent and houses for sale
                 </Link>
-                , or find local jobs and trusted tradespeople, our{" "}
-                <strong>Canada classifieds</strong> connect neighbours from Toronto and the GTA to Vancouver, Calgary,
-                Edmonton, Ottawa, and Montreal.
+                , browse{" "}
+                <Link href="/jobs" className="text-primary font-bold hover:underline">
+                  full-time, part-time, and remote jobs
+                </Link>
+                , or shop{" "}
+                <Link href="/electronics-computers" className="text-primary font-bold hover:underline">
+                  used electronics
+                </Link>
+                ,{" "}
+                <Link href="/home-garden" className="text-primary font-bold hover:underline">
+                  furniture &amp; garden gear
+                </Link>
+                , and{" "}
+                <Link href="/business-industrial" className="text-primary font-bold hover:underline">
+                  commercial equipment
+                </Link>
+                , our <strong>Canada classifieds</strong> connect neighbours from Toronto and the GTA to Vancouver,
+                Calgary, Edmonton, Ottawa, and Montreal.
               </p>
               <p>
                 Looking to <strong>post free ads in Canada</strong> without complicated fees? On HitAds.ca, individuals
